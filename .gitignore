@@ -1,0 +1,12 @@
+node_modules/
+.env
+data/
+*.db
+*.sqlite
+.DS_Store
+Thumbs.db
+*.code-workspace
+sqlite3-prebuilt/
+sqlite3-prebuilt.tar.gz
+logs/
+

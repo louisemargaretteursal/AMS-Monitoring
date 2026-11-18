@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toledo - Social Security System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-brand-panel">
+      <img class="auth-brand-image" src="login.jpg" alt="Social Security System - Sa SSS, Sigurado ang bukas.">
+    </div>
+    <div class="auth-form-panel">
+      <div class="auth-card-shell">
+        <form class="login-card" id="loginForm">
+          <div class="login-header-wrap">
+            <img class="login-sss-logo" src="logo.png" alt="SSS Logo">
+            <h1 class="login-brand-title">Social Security System</h1>
+            <p class="login-brand-subtitle">Employer Encoding, Billing, &amp; Settlement Monitoring System</p>
+            <p class="login-brand-branch">Toledo City branch</p>
+            <div class="login-security-badge">
+              <span>Official Operations Portal &bull; Authorized Personnel</span>
+            </div>
+          </div>
+
+          <div class="login-form-body">
+            <div class="login-form-card">
+              <p class="login-instruction">Sign in to your account.</p>
+
+              <div class="auth-input-group">
+                <label for="username">User ID</label>
+                <div class="auth-input-wrap">
+                  <input id="username" name="username" type="text" autocomplete="username" placeholder="User ID" required>
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="auth-input-group">
+                <label for="password">Password</label>
+                <div class="auth-input-wrap">
+                  <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required>
+                  <button type="button" class="auth-toggle-pwd" id="togglePasswordBtn" aria-label="Toggle password visibility" title="Show/Hide password">
+                    <svg id="pwdEyeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" stroke-width="1.8"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <p class="login-error" id="loginError" role="alert" hidden></p>
+
+              <button class="login-submit" type="submit">Sign In</button>
+            </div>
+          </div>
+
+          <div class="login-footer-meta">
+            <p>&copy; 2026 Social Security System, Toledo City Branch</p>
+            <p>Terms of Service | Data Privacy Policy</p>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Official SSS Auth Loading & Transition Overlay -->
+    <div class="auth-loading-overlay" id="authLoadingOverlay" aria-live="polite">
+      <div class="auth-loading-content">
+        <div class="auth-loading-logo-ring">
+          <img class="auth-loading-logo" src="logo.png" alt="SSS Official Seal">
+        </div>
+        <h2 class="auth-loading-brand-title">Social Security System</h2>
+        <p class="auth-loading-brand-subtitle">Toledo City Branch Operations Portal</p>
+        <p class="auth-loading-status" id="authLoadingStatus">Verifying credentials...</p>
+        <div class="auth-loading-progress-track">
+          <div class="auth-loading-progress-bar" id="authLoadingProgressBar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-wrapper" id="dashboardShell" hidden>
+
+    <!-- Header -->
+    <header class="main-header">
+      <div class="header-logo-badge">
+        <img class="header-logo-img" src="logo.png" alt="SSS Logo">
+      </div>
+      <h1 class="header-title">SOCIAL SECURITY SYSTEM</h1>
+      <p class="header-subtitle">Employer Encoding, Billing, &amp; Settlement Monitoring System</p>
+      <p class="header-dashboard">MONTHLY OPERATIONS DASHBOARD</p>
+      <p class="header-meta">REPORTING DATE: 13 - Aug 2026 &nbsp;|&nbsp; UPDATED: 13 - Aug 2026 22:17</p>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-bar" id="mainNav">
+      <div class="nav-branding">
+        <img class="nav-brand-logo" src="logo.png" alt="SSS Logo">
+        <div class="nav-brand-copy">
+          <span class="nav-brand-title">Social Security System</span>
+          <span class="nav-brand-subtitle">Toledo City branch</span>
+        </div>
+      </div>
+      <div class="dashboard-nav-item">
+        <button class="nav-btn active" aria-label="Open dashboard" title="Dashboard">DASHBOARD</button>
+        <button class="nav-btn org-chart-btn" type="button" aria-label="Open organizational chart" title="Organizational chart">ORGANIZATIONAL CHART</button>
+      </div>
+      <button class="nav-btn calendar-open-btn" id="calendarOpenButton" type="button" aria-label="Open calendar" title="Calendar">CALENDAR</button>
+      <div class="nav-item" data-nav-view="MasterFile">
+        <button class="nav-btn" aria-label="Open MasterFile" title="MasterFile">MASTERFILE</button>
+        <button class="add-record-btn" type="button" aria-label="Add employer to MasterFile" data-form-view="MasterFile" hidden>+</button>
+      </div>
+      <div class="nav-item" data-nav-view="EmployerForm" hidden>
+        <button class="nav-btn" aria-label="Open data form" title="Data form">DATA FORM</button>
+      </div>
+      <div class="nav-item soa-notification-item">
+        <button class="nav-btn soa-bell-btn" id="soaNotificationBell" type="button" aria-label="15-Day SOA Reminders" title="15-Day SOA Reminders">
+          REMINDERS <span class="soa-badge" id="soaBadgeCount" hidden>0</span>
+        </button>
+      </div>
+      
+      <div class="header-session sidebar-session">
+        <span id="loggedInUser" hidden></span>
+        <div class="sidebar-profile" aria-label="Admin profile">
+          <div class="sidebar-avatar">A</div>
+          <div class="sidebar-user-meta">
+            <span class="sidebar-user-name">Admin</span>
+            <span class="sidebar-user-role">Administrator</span>
+          </div>
+        </div>
+        <button id="logoutButton" type="button">Sign out</button>
+      </div>
+    </nav>
+
+    <div class="database-notification" id="databaseNotification" role="status" aria-live="polite" hidden></div>
+
+    <div class="modal-backdrop" id="soaReminderModal" hidden>
+      <section class="calendar-modal soa-reminder-modal" role="dialog" aria-modal="true" aria-labelledby="soaReminderTitle">
+        <div class="calendar-modal-header">
+          <h2 id="soaReminderTitle">15-DAY SOA ACTION &amp; COMPLIANCE REMINDERS</h2>
+          <button class="modal-close-btn" id="soaReminderClose" type="button" aria-label="Close reminders">&times;</button>
+        </div>
+        <div class="soa-reminder-content">
+          <p class="soa-reminder-desc">The following employers have reached or lapsed their <strong>15-day compliance period</strong>. Please review and manage accounts in the MasterFile:</p>
+          <div class="soa-reminder-list" id="soaReminderList"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="employerSuccessModal" hidden>
+      <section class="calendar-event-modal" role="dialog" aria-modal="true" aria-labelledby="employerSuccessTitle">
+        <div class="calendar-modal-header">
+          <h2 id="employerSuccessTitle">SUBMISSION SUCCESSFUL</h2>
+          <button class="modal-close-btn" id="employerSuccessClose" type="button" aria-label="Close submission notification">&times;</button>
+        </div>
+        <div class="calendar-summary">
+          <p>Employer data submitted successfully.</p>
+        </div>
+        <div class="calendar-notification-actions">
+          <button class="calendar-dismiss-btn" id="employerSuccessOk" type="button">OK</button>
+        </div>
+      </section>
+    </div>
+
+    <main class="employer-form-page" id="employerFormView" hidden aria-live="polite">
+      <section class="employer-modal" aria-labelledby="employerFormTitle">
+        <div class="employer-modal-header">
+          <div class="employer-modal-header-left">
+            <div>
+              <h2 id="employerFormTitle">Employer Data Form</h2>
+              <p class="modal-header-subtitle">Encode, assess, and manage employer billing stages</p>
+            </div>
+          </div>
+          <button class="modal-close-btn" id="employerFormCloseBtn" type="button" aria-label="Close employer form">&times;</button>
+        </div>
+
+        <!-- Form Section Tabs -->
+        <div class="employer-form-tabs" role="tablist">
+          <button class="form-tab-btn is-active" type="button" data-form-tab="tab-basic">
+            Basic Info
+          </button>
+          <button class="form-tab-btn" type="button" data-form-tab="tab-soa1">
+            1st SOA
+          </button>
+          <button class="form-tab-btn edit-only-tab" type="button" data-form-tab="tab-soa2">
+            2nd SOA
+          </button>
+          <button class="form-tab-btn edit-only-tab" type="button" data-form-tab="tab-soa3">
+            3rd SOA
+          </button>
+          <button class="form-tab-btn edit-only-tab" type="button" data-form-tab="tab-legal">
+            Legal &amp; Payments
+          </button>
+        </div>
+
+        <form class="employer-form" id="employerForm">
+          <input type="hidden" name="employerId" value="">
+          <input type="hidden" name="assignedView" value="">
+          <input name="address" type="hidden">
+
+          <!-- TAB 1: BASIC INFORMATION -->
+          <div class="form-tab-pane is-active" id="tab-basic">
+            <div class="form-section-banner">
+              <h3>Employer Identification &amp; Address</h3>
+              <p>Core business profile, location, employee count, and compliance status.</p>
+            </div>
+
+            <div class="admin-restricted-banner" id="adminRestrictedBanner" hidden>
+              <div class="admin-restricted-icon" aria-hidden="true">🔒</div>
+              <div>
+                <strong>Admin Restricted Mode:</strong> Basic demographic information and employer profile fields are read-only. Branch Administrators can modify billing assessments, collectibles, and payment amounts in the following tabs.
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-control-wrap">
+                <label for="f_employerNumber">Employer Number <span class="req">*</span></label>
+                <input id="f_employerNumber" name="employerNumber" type="text" placeholder="00-0000000-0" required pattern="^\d{2}-\d{7}-\d{1}$" title="Format: XX-XXXXXXX-X (10 digits)">
+              </div>
+              <div class="form-control-wrap">
+                <label for="f_employerName">Employer / Business Name <span class="req">*</span></label>
+                <input id="f_employerName" name="employerName" type="text" placeholder="e.g. Acme Corporation" required>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-control-wrap">
+                <label for="payerTypeSelect">Payer Classification <span class="req">*</span></label>
+                <select name="payerType" id="payerTypeSelect" required>
+                  <option value="Regular Payer">RP - Regularly Paying</option>
+                  <option value="Interim Payer" selected>IP - Intermittently Paying</option>
+                  <option value="Non-Paying">NP - Non-Paying</option>
+                  <option value="NR">NR - New Registrant</option>
+                  <option value="REACTIVATED BY MAINTENANCE">REACTIVATED BY MAINTENANCE</option>
+                </select>
+              </div>
+              <div class="form-control-wrap">
+                <label for="f_employeeCount">Number of Employees (EEs) <span class="req">*</span></label>
+                <input id="f_employeeCount" name="employeeCount" type="number" min="1" placeholder="e.g. 10" required>
+              </div>
+            </div>
+
+            <div class="form-card-box address-fields">
+              <div class="form-card-title">Official Address &amp; Location Jurisdiction</div>
+              <div class="form-grid-1">
+                <div class="form-control-wrap">
+                  <label for="f_addressLine1">Street / Building / Sitio <span class="req">*</span></label>
+                  <input id="f_addressLine1" name="addressLine1" type="text" autocomplete="address-line1" placeholder="e.g. 123 Sikatuna St., Poblacion" required>
+                </div>
+              </div>
+              <div class="form-grid-4">
+                <div class="form-control-wrap">
+                  <label for="f_addressCountry">Country <span class="req">*</span></label>
+                  <select id="f_addressCountry" name="addressCountry" autocomplete="country-name" required>
+                    <option value="">Select country</option>
+                    <option selected>Philippines</option>
+                  </select>
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_addressState">Province <span class="req">*</span></label>
+                  <select id="f_addressState" name="addressState" autocomplete="address-level1" required>
+                    <option value="">Select country first</option>
+                  </select>
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_addressCity">Municipality / City <span class="req">*</span></label>
+                  <select id="f_addressCity" name="addressCity" autocomplete="address-level2" required>
+                    <option value="">Select province first</option>
+                  </select>
+                </div>
+                <div class="form-control-wrap barangay-field" hidden>
+                  <label for="f_addressBarangay">Barangay <span class="req">*</span></label>
+                  <select id="f_addressBarangay" name="addressBarangay" autocomplete="address-line3">
+                    <option value="">Select city first</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-top: 8px;">
+                <div class="form-control-wrap">
+                  <label for="f_addressPostalCode">Postal Code <span class="req">*</span></label>
+                  <input id="f_addressPostalCode" name="addressPostalCode" type="text" inputmode="numeric" autocomplete="postal-code" readonly placeholder="Select city" required>
+                </div>
+                <div class="form-control-wrap">
+                  <label for="statusSelect">Account Lifecycle Status <span class="req">*</span></label>
+                  <select name="status" id="statusSelect" required>
+                    <option value="1st SOA Served" selected>1st SOA Served</option>
+                    <option value="2nd SOA Served">2nd SOA Served</option>
+                    <option value="3rd SOA Served">3rd SOA Served</option>
+                    <option value="Referred to Legal">Referred to Legal</option>
+                    <option value="Settled">Settled</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: 1ST SOA STAGE -->
+          <div class="form-tab-pane" id="tab-soa1">
+            <div class="form-section-banner">
+              <h3>1st Statement of Account (Initial Assessment)</h3>
+              <p>Initial delinquency computation and serving receipt for newly served employers.</p>
+            </div>
+
+            <div class="collectibles-fields-group" id="collectiblesFieldsGroup">
+              <div class="form-card-box">
+                <div class="form-card-title">1st SOA Delinquency Assessment (₱)</div>
+                <div class="form-grid-3">
+                  <div class="form-control-wrap">
+                    <label for="f_principal">Principal (₱)</label>
+                    <input id="f_principal" name="principal" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                  <div class="form-control-wrap">
+                    <label for="f_penalty">Penalty (₱)</label>
+                    <input id="f_penalty" name="penalty" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                  <div class="form-control-wrap">
+                    <label for="f_interest">Interest (₱)</label>
+                    <input id="f_interest" name="interest" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                </div>
+                <div class="total-computed-box">
+                  <span class="total-label">1st SOA Total Collectible:</span>
+                  <input class="total-input-display" id="f_totalAmount" name="totalAmount" type="text" inputmode="decimal" readonly value="0.00">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card-box">
+              <div class="form-card-title">1st SOA Service &amp; Acknowledgement</div>
+              <div class="form-grid-2">
+                <div class="form-control-wrap">
+                  <label for="f_soaDate">Date 1st SOA Served</label>
+                  <input id="f_soaDate" name="soaDate" type="date">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_personReceived">Person Received (1st SOA)</label>
+                  <input id="f_personReceived" name="personReceived" type="text" placeholder="e.g. HR Officer / Manager">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: 2ND SOA STAGE (EDIT MODE) -->
+          <div class="form-tab-pane" id="tab-soa2">
+            <div class="form-section-banner">
+              <h3>2nd Statement of Account (Escalation Stage 2)</h3>
+              <p>Updated billing assessment served after 15 days of non-compliance on 1st SOA.</p>
+            </div>
+
+            <div class="collectibles-fields-group" id="soa2AssessmentGroup">
+              <div class="form-card-box">
+                <div class="form-card-title">2nd SOA Updated Delinquency Assessment (₱)</div>
+                <div class="form-grid-3">
+                  <div class="form-control-wrap">
+                    <label for="f_soa2Principal">2nd SOA Principal (₱)</label>
+                    <input id="f_soa2Principal" name="soa2Principal" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                  <div class="form-control-wrap">
+                    <label for="f_soa2Penalty">2nd SOA Penalty (₱)</label>
+                    <input id="f_soa2Penalty" name="soa2Penalty" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                  <div class="form-control-wrap">
+                    <label for="f_soa2Interest">2nd SOA Interest (₱)</label>
+                    <input id="f_soa2Interest" name="soa2Interest" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                </div>
+                <div class="total-computed-box stage-2">
+                  <span class="total-label">2nd SOA Total Collectible:</span>
+                  <input class="total-input-display" id="f_soa2Total" name="soa2Total" type="text" inputmode="decimal" readonly value="0.00">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card-box">
+              <div class="form-card-title">2nd SOA Service &amp; Acknowledgement</div>
+              <div class="form-grid-2">
+                <div class="form-control-wrap">
+                  <label for="f_soa2Date">Date 2nd SOA Served</label>
+                  <input id="f_soa2Date" name="soa2Date" type="date">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_soa2PersonReceived">Person Received (2nd SOA)</label>
+                  <input id="f_soa2PersonReceived" name="soa2PersonReceived" type="text" placeholder="e.g. Authorized recipient">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: 3RD SOA STAGE (EDIT MODE) -->
+          <div class="form-tab-pane" id="tab-soa3">
+            <div class="form-section-banner">
+              <h3>3rd Statement of Account (Final Notice Prior to Legal)</h3>
+              <p>Final demand assessment served after 15 days of non-compliance on 2nd SOA.</p>
+            </div>
+
+            <div class="collectibles-fields-group" id="soa3AssessmentGroup">
+              <div class="form-card-box">
+                <div class="form-card-title">3rd SOA Final Assessment (₱)</div>
+                <div class="form-grid-3">
+                  <div class="form-control-wrap">
+                    <label for="f_soa3Principal">3rd SOA Principal (₱)</label>
+                    <input id="f_soa3Principal" name="soa3Principal" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                  <div class="form-control-wrap">
+                    <label for="f_soa3Penalty">3rd SOA Penalty (₱)</label>
+                    <input id="f_soa3Penalty" name="soa3Penalty" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                  <div class="form-control-wrap">
+                    <label for="f_soa3Interest">3rd SOA Interest (₱)</label>
+                    <input id="f_soa3Interest" name="soa3Interest" type="text" inputmode="decimal" placeholder="0.00">
+                  </div>
+                </div>
+                <div class="total-computed-box stage-3">
+                  <span class="total-label">3rd SOA Total Collectible:</span>
+                  <input class="total-input-display" id="f_soa3Total" name="soa3Total" type="text" inputmode="decimal" readonly value="0.00">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card-box">
+              <div class="form-card-title">3rd SOA Service &amp; Acknowledgement</div>
+              <div class="form-grid-2">
+                <div class="form-control-wrap">
+                  <label for="f_soa3Date">Date 3rd SOA Served</label>
+                  <input id="f_soa3Date" name="soa3Date" type="date">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_soa3PersonReceived">Person Received (3rd SOA)</label>
+                  <input id="f_soa3PersonReceived" name="soa3PersonReceived" type="text" placeholder="e.g. Authorized recipient">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: LEGAL & PAYMENTS -->
+          <div class="form-tab-pane" id="tab-legal">
+            <div class="form-section-banner">
+              <h3>Final Billing Notice, Legal Referral &amp; Payments</h3>
+              <p>Consolidated final billing service, legal endorsement, litigation docketing, and collections received.</p>
+            </div>
+
+            <div class="form-card-box highlight-billing-box">
+              <div class="form-card-title">FINAL CONSOLIDATED BILLING NOTICE (BILLING SERVED)</div>
+              <p style="font-size: 11.5px; color: #475569; margin: 0 0 10px;">Official final billing demand served after all SOA compliance periods have elapsed prior to legal action.</p>
+              <div class="form-grid-2">
+                <div class="form-control-wrap">
+                  <label for="f_billingDate">Date Final Billing Served</label>
+                  <input id="f_billingDate" name="billingDate" type="date">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_billingPersonReceived">Person Received (Final Billing)</label>
+                  <input id="f_billingPersonReceived" name="billingPersonReceived" type="text" placeholder="e.g. Authorized Executive / Owner">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card-box">
+              <div class="form-card-title">Actual Payments Collected (₱)</div>
+              <div class="form-grid-3">
+                <div class="form-control-wrap">
+                  <label for="f_paymentPrincipal">Payment Principal (₱)</label>
+                  <input id="f_paymentPrincipal" name="paymentPrincipal" type="text" inputmode="decimal" placeholder="0.00">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_paymentPenalty">Payment Penalty (₱)</label>
+                  <input id="f_paymentPenalty" name="paymentPenalty" type="text" inputmode="decimal" placeholder="0.00">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_paymentInterest">Payment Interest (₱)</label>
+                  <input id="f_paymentInterest" name="paymentInterest" type="text" inputmode="decimal" placeholder="0.00">
+                </div>
+              </div>
+              <div class="total-computed-box payment-box">
+                <span class="total-label">Total Payment Collected:</span>
+                <input class="total-input-display" id="f_paymentTotal" name="paymentTotal" type="text" inputmode="decimal" readonly value="0.00">
+              </div>
+            </div>
+
+            <div class="form-card-box">
+              <div class="form-card-title">Legal Referral &amp; Coverage Dates</div>
+              <div class="form-grid-2">
+                <div class="form-control-wrap">
+                  <label for="f_coverageDate">Date of Coverage</label>
+                  <input id="f_coverageDate" name="coverageDate" type="date">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_legalReferralDate">Date Referred to Legal</label>
+                  <input id="f_legalReferralDate" name="legalReferralDate" type="date">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card-box">
+              <div class="form-card-title">Demand Letter &amp; Court Litigation Details</div>
+              <div class="form-grid-3">
+                <div class="form-control-wrap">
+                  <label for="f_demandLetterDate">Demand Letter Date</label>
+                  <input id="f_demandLetterDate" name="demandLetterDate" type="date">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_demandLetterReceivedDate">Demand Letter Received Date</label>
+                  <input id="f_demandLetterReceivedDate" name="demandLetterReceivedDate" type="date">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_demandPersonReceived">Person Received (Demand)</label>
+                  <input id="f_demandPersonReceived" name="demandPersonReceived" type="text" placeholder="Authorized recipient">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_handlingLawyer">Handling Lawyer</label>
+                  <input id="f_handlingLawyer" name="handlingLawyer" type="text" placeholder="Atty. Name">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_docketNumber">Docket / Case #</label>
+                  <input id="f_docketNumber" name="docketNumber" type="text" placeholder="e.g. SSS-2026-001">
+                </div>
+                <div class="form-control-wrap">
+                  <label for="f_caseDate">Case Filing Date</label>
+                  <input id="f_caseDate" name="caseDate" type="date">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Toolbar -->
+          <div class="employer-form-footer">
+            <div class="form-footer-nav">
+              <button class="form-nav-btn prev-tab-btn" type="button" id="prevTabBtn" disabled>
+                &larr; Previous Section
+              </button>
+              <button class="form-nav-btn next-tab-btn" type="button" id="nextTabBtn">
+                Next Section &rarr;
+              </button>
+            </div>
+            <div class="form-footer-actions">
+              <button class="btn-cancel-modal" id="cancelEmployerFormBtn" type="button">Cancel</button>
+              <button class="employer-submit-btn" type="submit">SUBMIT RECORD</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <main id="dashboardView">
+
+    <!-- Metric Cards Row 1: Recovery Targets & Financials -->
+    <section class="metrics-row metrics-row-5">
+      <div class="metric-card metric-card-interactive" data-card-action="total" title="Click to view all accounts in MasterFile">
+        <div class="metric-header metric-blue">TOTAL ENCODED ACCOUNTS</div>
+        <div class="metric-value" data-main-metric="total">0</div>
+      </div>
+      <div class="metric-card metric-card-interactive" data-card-action="billed" title="Click to view all billed receivables in MasterFile">
+        <div class="metric-header metric-lightblue">TOTAL COLLECTIBLES</div>
+        <div class="metric-value" data-main-metric="billed">₱0.00</div>
+      </div>
+      <div class="metric-card metric-card-interactive" data-card-action="paid" title="Click to view settled accounts in MasterFile">
+        <div class="metric-header metric-green">TOTAL COLLECTED</div>
+        <div class="metric-value" data-main-metric="paid">₱0.00</div>
+      </div>
+      <div class="metric-card metric-card-interactive" data-card-action="unsettledAmount" title="Click to view unsettled accounts with outstanding balance">
+        <div class="metric-header metric-gold">OUTSTANDING BALANCE</div>
+        <div class="metric-value" data-main-metric="unsettledAmount">₱0.00</div>
+      </div>
+      <div class="metric-card metric-card-interactive" data-card-action="paid" title="Click to view overall collection recovery rate">
+        <div class="metric-header metric-green">COLLECTION EFFICIENCY</div>
+        <div class="metric-value" data-main-metric="accomplishmentRate">0.00%</div>
+      </div>
+    </section>
+
+    <!-- Branch Collection Segmented Progress Bar Banner -->
+    <div class="target-progress-banner">
+      <div class="target-progress-header">
+        <div class="target-progress-title">
+          <span>BRANCH COLLECTION &amp; DELINQUENCY RECOVERY STATUS</span>
+        </div>
+        <div class="target-progress-stats">
+          <span id="targetProgressLabel">₱0.00 / ₱0.00</span>
+          <span class="target-percent-badge" id="targetProgressBadge">0.00% RECOVERED</span>
+        </div>
+      </div>
+      <div class="segmented-progress-track">
+        <div class="seg-fill seg-collected" id="segCollected" style="width: 0%;" title="Collected / Settled"></div>
+        <div class="seg-fill seg-soa" id="segSoa" style="width: 0%;" title="Under Active SOA Demands"></div>
+        <div class="seg-fill seg-legal" id="segLegal" style="width: 0%;" title="Referred to Legal Division"></div>
+      </div>
+      <div class="segmented-legend">
+        <span class="legend-item"><span class="legend-dot dot-green"></span> Collected: <strong id="legendPaid">₱0.00</strong> (<span id="legendPaidPct">0%</span>)</span>
+        <span class="legend-item"><span class="legend-dot dot-amber"></span> In Active SOA Demands: <strong id="legendActive">₱0.00</strong> (<span id="legendActivePct">0%</span>)</span>
+        <span class="legend-item"><span class="legend-dot dot-red"></span> Referred to Legal: <strong id="legendLegal">₱0.00</strong> (<span id="legendLegalPct">0%</span>)</span>
+      </div>
+    </div>
+
+    <!-- Metric Cards Row 2: SOA Lifecycle & Legal Enforcement Pipeline -->
+    <section class="metrics-row metrics-row-5">
+      <div class="metric-card metric-card-interactive" data-card-action="soa1Count" title="Click to filter 1st SOA Served in MasterFile">
+        <div class="metric-header metric-lightblue">1ST SOA ACTIVE</div>
+        <div class="metric-value" data-main-metric="soa1Count">0</div>
+      </div>
+      <div class="metric-card metric-card-interactive" data-card-action="soa2Count" title="Click to filter 2nd SOA Served in MasterFile">
+        <div class="metric-header metric-gold">2ND SOA ESCALATED</div>
+        <div class="metric-value" data-main-metric="soa2Count">0</div>
+      </div>
+      <div class="metric-card metric-card-interactive" data-card-action="soa3Count" title="Click to filter 3rd SOA Served in MasterFile">
+        <div class="metric-header metric-red">3RD SOA ESCALATED</div>
+        <div class="metric-value" data-main-metric="soa3Count">0</div>
+      </div>
+      <div class="metric-card metric-card-interactive" data-card-action="legalCount" title="Click to filter accounts Referred to Legal in MasterFile">
+        <div class="metric-header metric-red">REFERRED TO LEGAL</div>
+        <div class="metric-value" data-main-metric="legalCount">0</div>
+      </div>
+      <div class="metric-card metric-card-interactive" data-card-action="dueCount" title="Click to open 15-Day Reminders Modal">
+        <div class="metric-header metric-gold">15-DAY COMPLIANCE ALERTS</div>
+        <div class="metric-value" data-main-metric="dueCount">0</div>
+      </div>
+    </section>
+
+    <!-- Branch Performance Table (Admin only) -->
+    <div class="panel panel-branch" data-admin-only>
+      <div class="panel-header">BRANCH PERFORMANCE BREAKDOWN</div>
+      <div class="panel-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Officer</th>
+              <th>RP</th>
+              <th>IP</th>
+              <th>NP</th>
+              <th>Total Records</th>
+              <th>Settled</th>
+              <th>Unsettled</th>
+              <th>Collectibles (Billed)</th>
+              <th>Collections (Paid)</th>
+              <th>Balance</th>
+              <th>Collection Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-branch-row="AO1" class="branch-row-clickable" title="Click to open AO1 Database">
+              <td><strong>AO1</strong></td>
+              <td data-branch-metric="rp">0</td>
+              <td data-branch-metric="ip">0</td>
+              <td data-branch-metric="sp">0</td>
+              <td data-branch-metric="total">0</td>
+              <td data-branch-metric="settled">0</td>
+              <td data-branch-metric="unsettled">0</td>
+              <td data-branch-metric="billed">0.00</td>
+              <td data-branch-metric="paid">0.00</td>
+              <td data-branch-metric="balance">0.00</td>
+              <td data-branch-metric="accomplishment">0.00%</td>
+            </tr>
+            <tr data-branch-row="AO2" class="branch-row-clickable" title="Click to open AO2 Database">
+              <td><strong>AO2</strong></td>
+              <td data-branch-metric="rp">0</td>
+              <td data-branch-metric="ip">0</td>
+              <td data-branch-metric="sp">0</td>
+              <td data-branch-metric="total">0</td>
+              <td data-branch-metric="settled">0</td>
+              <td data-branch-metric="unsettled">0</td>
+              <td data-branch-metric="billed">0.00</td>
+              <td data-branch-metric="paid">0.00</td>
+              <td data-branch-metric="balance">0.00</td>
+              <td data-branch-metric="accomplishment">0.00%</td>
+            </tr>
+            <tr data-branch-row="AO3" class="branch-row-clickable" title="Click to open AO3 Database">
+              <td><strong>AO3</strong></td>
+              <td data-branch-metric="rp">0</td>
+              <td data-branch-metric="ip">0</td>
+              <td data-branch-metric="sp">0</td>
+              <td data-branch-metric="total">0</td>
+              <td data-branch-metric="settled">0</td>
+              <td data-branch-metric="unsettled">0</td>
+              <td data-branch-metric="billed">0.00</td>
+              <td data-branch-metric="paid">0.00</td>
+              <td data-branch-metric="balance">0.00</td>
+              <td data-branch-metric="accomplishment">0.00%</td>
+            </tr>
+            <tr class="total-row branch-row-clickable" data-branch-row="MasterFile" title="Click to open MasterFile">
+              <td>TOTAL</td>
+              <td data-branch-total="rp">0</td>
+              <td data-branch-total="ip">0</td>
+              <td data-branch-total="sp">0</td>
+              <td data-branch-total="total">0</td>
+              <td data-branch-total="settled">0</td>
+              <td data-branch-total="unsettled">0</td>
+              <td data-branch-total="billed">0.00</td>
+              <td data-branch-total="paid">0.00</td>
+              <td data-branch-total="balance">0.00</td>
+              <td data-branch-total="accomplishment">0.00%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Middle Section: Insights & Quality Monitor -->
+    <section class="middle-section">
+      <!-- Admin Insights Section (Admin only) -->
+      <div class="panel panel-insights" data-admin-only>
+        <div class="panel-header">EXECUTIVE ACTION INSIGHTS</div>
+        <div class="panel-body insights-body">
+          <div class="insights-container">
+            <div class="insight-card card-alert">
+              <div class="insight-badge badge-warning">Action Alert</div>
+              <p class="insight-text" data-insight="alerts">6 accounts have reached the 15-day compliance threshold and are ready for 2nd SOA forwarding.</p>
+            </div>
+            <div class="insight-card card-lead">
+              <div class="insight-badge badge-info">Top Jurisdiction</div>
+              <p class="insight-text" data-insight="leadingBranch">AO1 currently leads with 11 encoded accounts and highest active engagement.</p>
+            </div>
+            <div class="insight-card card-recovery">
+              <div class="insight-badge badge-success">Collection Progress</div>
+              <p class="insight-text" data-insight="billing">₱839,500.00 realized collections against ₱1.78M delinquent receivables.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AO Action Items Section (AO Officer only) -->
+      <div class="panel panel-insights ao-action-items" data-officer-only hidden>
+        <div class="panel-header">MY ACTION ITEMS &amp; PRIORITIES</div>
+        <div class="panel-body insights-body">
+          <div class="insights-container" id="aoActionItemsContainer">
+            <!-- Populated by script.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Status & Data Quality Monitor -->
+      <div class="panel panel-status">
+        <div class="panel-header">PIPELINE &amp; DATA QUALITY MONITOR</div>
+        <div class="panel-body">
+          <table class="status-table">
+            <tbody>
+              <tr class="status-row-clickable" data-monitor-action="settled" title="Click to view settled accounts in MasterFile">
+                <td><span class="status-dot dot-green"></span> Fully Settled Accounts</td>
+                <td><span class="status-pill pill-green" data-status-metric="settled">0</span></td>
+              </tr>
+              <tr class="status-row-clickable" data-monitor-action="unsettled" title="Click to view unsettled accounts in MasterFile">
+                <td><span class="status-dot dot-amber"></span> Unsettled / Active Delinquencies</td>
+                <td><span class="status-pill pill-amber" data-status-metric="unsettled">0</span></td>
+              </tr>
+              <tr class="status-row-clickable" data-monitor-action="dueCount" title="Click to open 15-Day Reminders Modal">
+                <td><span class="status-dot dot-red"></span> 15-Day Compliance Overdue</td>
+                <td><span class="status-pill pill-red" data-status-metric="dueCount">0</span></td>
+              </tr>
+              <tr class="status-row-clickable" data-monitor-action="legalCount" title="Click to view accounts referred to Legal in MasterFile">
+                <td><span class="status-dot dot-red"></span> Referred to Legal Division</td>
+                <td><span class="status-pill pill-blue" data-status-metric="legalCount">0</span></td>
+              </tr>
+              <tr class="status-row-clickable" data-monitor-action="pendingSoa" title="Click to filter pending unserved accounts">
+                <td><span class="status-dot dot-gray"></span> Unserved SOA / Pending Audit</td>
+                <td><span class="status-pill pill-gray" data-status-metric="pendingSoa">0</span></td>
+              </tr>
+              <tr>
+                <td><span class="status-dot dot-gray"></span> Unassessed IP/NP (₱0.00 Amount)</td>
+                <td><span class="status-pill pill-gray" data-status-metric="missingAmount">0</span></td>
+              </tr>
+              <tr>
+                <td><span class="status-dot dot-amber"></span> Duplicate SSS Employer IDs</td>
+                <td><span class="status-pill pill-amber" data-status-metric="duplicateCount">0</span></td>
+              </tr>
+              <tr class="status-row-clickable" data-monitor-action="rp" title="Click to view Regularly Paying">
+                <td><span class="status-dot dot-blue"></span> Regularly Paying (RP)</td>
+                <td><span class="status-pill pill-blue" data-status-metric="rp">0</span></td>
+              </tr>
+              <tr class="status-row-clickable" data-monitor-action="ipSp" title="Click to view Interim & Non Paying">
+                <td><span class="status-dot dot-blue"></span> Interim &amp; Non Paying (IP/NP)</td>
+                <td><span class="status-pill pill-blue" data-status-metric="ipSp">0</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Section: Charts -->
+    <section class="bottom-section">
+      <!-- Admin Charts Section -->
+      <div class="charts-area" data-admin-only>
+        <div class="panel panel-charts">
+          <div class="panel-header">BRANCH PERFORMANCE &amp; BILLING LIFECYCLE CHARTS</div>
+          <div class="charts-grid">
+            <div class="chart-box">
+              <p class="chart-title">EMPLOYERS ENCODED BY BRANCH</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="pieChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-box">
+              <p class="chart-title">SOA ESCALATION &amp; SETTLEMENT PIPELINE</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="barChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-box">
+              <p class="chart-title">OVERALL PERFORMANCE BREAKDOWN</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="groupedBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AO Personal Performance Charts Section -->
+      <div class="charts-area ao-charts-area" data-officer-only hidden>
+        <div class="panel panel-charts">
+          <div class="panel-header">MY PERSONAL PERFORMANCE</div>
+          <div class="charts-grid">
+            <div class="chart-box">
+              <p class="chart-title">MY ACCOUNTS BY STAGE</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="aoStageChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-box">
+              <p class="chart-title">MY ACCOUNTS BY PAYER TYPE</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="aoPayerChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-box">
+              <p class="chart-title">MY MONTHLY ENCODING ACTIVITY</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="aoEncodingChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </main>
+
+    <main class="ao-views" aria-live="polite">
+      <section class="ao-view" data-ao-view="AO1">
+        <div class="ao-urgent-banner" data-ao-banner="AO1" hidden>
+          <div class="ao-banner-content">
+            <div class="ao-banner-text">
+              <strong>ACTION REQUIRED:</strong> <span class="ao-banner-count" data-banner-count="AO1">0</span> account(s) in AO1 jurisdiction have exceeded their 15-day compliance deadline.
+            </div>
+          </div>
+          <div class="ao-banner-actions">
+            <button class="ao-banner-btn ao-banner-filter-btn" type="button" data-banner-filter="AO1">Filter Overdue Accounts</button>
+            <button class="ao-banner-btn ao-banner-review-btn" type="button">View Action Sheet</button>
+          </div>
+        </div>
+        <div class="ao-sheet-tabs" role="tablist">
+          <button class="ao-sheet-tab active" type="button" data-sheet="ALL">All Records <span class="sheet-count" data-sheet-count="ALL">0</span></button>
+          <button class="ao-sheet-tab ao-tab-due" type="button" data-sheet="DUE">Due for Escalation <span class="sheet-count sheet-count-due" data-sheet-count="DUE">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="RP">RP - Regularly Paying <span class="sheet-count" data-sheet-count="RP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="IP">IP - Intermittently Paying <span class="sheet-count" data-sheet-count="IP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="NP">NP - Non-Paying <span class="sheet-count" data-sheet-count="NP">0</span></button>
+        </div>
+        <div class="ao-table-filters" aria-label="AO1 table filters">
+          <label class="ao-table-search">
+            <input type="search" placeholder="Search by SSS Number, Member Name, or Queue #..." aria-label="Search AO1 records">
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by date</span>
+            <input type="date" data-filter-date aria-label="Filter AO1 by billing date">
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by address</span>
+            <select data-filter-address aria-label="Filter by Address / Location">
+              <option value="">All Locations / Addresses</option>
+              <option value="Toledo">Toledo City</option>
+              <option value="Balamban">Balamban</option>
+              <option value="Pinamungajan">Pinamungajan</option>
+              <option value="Aloguinsan">Aloguinsan</option>
+              <option value="Asturias">Asturias</option>
+              <option value="Tuburan">Tuburan</option>
+            </select>
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by status</span>
+            <select data-filter-status aria-label="Filter status">
+              <option value="">All Status</option>
+              <option value="1st SOA Served">1st SOA Served</option>
+              <option value="2nd SOA Served">2nd SOA Served</option>
+              <option value="3rd SOA Served">3rd SOA Served</option>
+              <option value="due date">Due for Next Action (15-Day Lapsed)</option>
+              <option value="Referred to Legal">Referred to Legal</option>
+            </select>
+          </label>
+        </div>
+        <div class="ao-table-toolbar">
+          <div class="ao-table-title">
+            <span class="ao-title-badge">AO1</span>
+            <span class="ao-title-text">ACCOUNT OFFICER 1 DATABASE</span>
+          </div>
+          <div class="ao-table-actions">
+            <button class="table-export-btn" type="button" data-table-export="AO1">Export CSV</button>
+            <button class="table-delete-btn" type="button" data-table-delete="AO1" hidden>Delete selected</button>
+          </div>
+        </div>
+        <div class="ao-table-wrap">
+          <table class="ao-table">
+            <colgroup>
+              <col class="col-er-num" style="width: 120px;">
+              <col class="col-er-name" style="width: 185px;">
+              <col class="col-payer-type" style="width: 165px;">
+              <col class="col-address" style="width: 175px;">
+              <col class="col-ees" style="width: 90px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date-soa" style="width: 140px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 130px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 135px;">
+              <col class="col-lawyer" style="width: 140px;">
+              <col class="col-docket" style="width: 110px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-status" style="width: 400px;">
+              <col class="col-person" style="width: 200px;">
+              <col class="col-actions" style="width: 120px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2">Employer#</th><th rowspan="2">Employer Name</th><th rowspan="2">Payer Type</th><th rowspan="2">Address</th><th rowspan="2">No. of EEs</th><th rowspan="2">Principal</th><th colspan="3" class="header-group-established">Established Collectibles</th><th colspan="3" class="header-group-payment">Payment</th><th rowspan="2">Total</th><th colspan="2" class="header-group-soa">1st SOA Served</th><th colspan="2" class="header-group-soa">2nd SOA Served</th><th colspan="2" class="header-group-soa">3rd SOA Served</th><th colspan="2" class="header-group-soa">Billing Served</th><th rowspan="2">Date of<br>Coverage</th><th rowspan="2">Date<br>Referred to<br>Legal</th><th colspan="3" class="header-group-demand">Demand Letter</th><th colspan="3" class="header-group-case">Case Details</th><th rowspan="2" class="th-status">Status</th><th rowspan="2" class="th-actions">Actions</th>
+              </tr>
+              <tr>
+                <th>Interest</th><th>Penalty</th><th>Total</th><th>Principal</th><th>Interest</th><th>Penalty</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Date Delivered</th><th>Person Received</th><th>Handling Lawyer</th><th>Docket #</th><th>Date</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ao-view" data-ao-view="AO2">
+        <div class="ao-urgent-banner" data-ao-banner="AO2" hidden>
+          <div class="ao-banner-content">
+            <div class="ao-banner-text">
+              <strong>ACTION REQUIRED:</strong> <span class="ao-banner-count" data-banner-count="AO2">0</span> account(s) in AO2 jurisdiction have exceeded their 15-day compliance deadline.
+            </div>
+          </div>
+          <div class="ao-banner-actions">
+            <button class="ao-banner-btn ao-banner-filter-btn" type="button" data-banner-filter="AO2">Filter Overdue Accounts</button>
+            <button class="ao-banner-btn ao-banner-review-btn" type="button">View Action Sheet</button>
+          </div>
+        </div>
+        <div class="ao-sheet-tabs" role="tablist">
+          <button class="ao-sheet-tab active" type="button" data-sheet="ALL">All Records <span class="sheet-count" data-sheet-count="ALL">0</span></button>
+          <button class="ao-sheet-tab ao-tab-due" type="button" data-sheet="DUE">Due for Escalation <span class="sheet-count sheet-count-due" data-sheet-count="DUE">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="RP">RP - Regularly Paying <span class="sheet-count" data-sheet-count="RP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="IP">IP - Intermittently Paying <span class="sheet-count" data-sheet-count="IP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="NP">NP - Non-Paying <span class="sheet-count" data-sheet-count="NP">0</span></button>
+        </div>
+        <div class="ao-table-filters" aria-label="AO2 table filters">
+          <label class="ao-table-search">
+            <input type="search" placeholder="Search by SSS Number, Member Name, or Queue #..." aria-label="Search AO2 records">
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by date</span>
+            <input type="date" data-filter-date aria-label="Filter AO2 by billing date">
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by address</span>
+            <select data-filter-address aria-label="Filter by Address / Location">
+              <option value="">All Locations / Addresses</option>
+              <option value="Toledo">Toledo City</option>
+              <option value="Balamban">Balamban</option>
+              <option value="Pinamungajan">Pinamungajan</option>
+              <option value="Aloguinsan">Aloguinsan</option>
+              <option value="Asturias">Asturias</option>
+              <option value="Tuburan">Tuburan</option>
+            </select>
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by status</span>
+            <select data-filter-status aria-label="Filter status">
+              <option value="">All Status</option>
+              <option value="1st SOA Served">1st SOA Served</option>
+              <option value="2nd SOA Served">2nd SOA Served</option>
+              <option value="3rd SOA Served">3rd SOA Served</option>
+              <option value="due date">Due for Next Action (15-Day Lapsed)</option>
+              <option value="Referred to Legal">Referred to Legal</option>
+            </select>
+          </label>
+        </div>
+        <div class="ao-table-toolbar">
+          <div class="ao-table-title">
+            <span class="ao-title-badge">AO2</span>
+            <span class="ao-title-text">ACCOUNT OFFICER 2 DATABASE</span>
+          </div>
+          <div class="ao-table-actions">
+            <button class="table-export-btn" type="button" data-table-export="AO2">Export CSV</button>
+            <button class="table-delete-btn" type="button" data-table-delete="AO2" hidden>Delete selected</button>
+          </div>
+        </div>
+        <div class="ao-table-wrap">
+          <table class="ao-table">
+            <colgroup>
+              <col class="col-er-num" style="width: 120px;">
+              <col class="col-er-name" style="width: 185px;">
+              <col class="col-payer-type" style="width: 165px;">
+              <col class="col-address" style="width: 175px;">
+              <col class="col-ees" style="width: 90px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date-soa" style="width: 140px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 130px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 135px;">
+              <col class="col-lawyer" style="width: 140px;">
+              <col class="col-docket" style="width: 110px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-status" style="width: 400px;">
+              <col class="col-person" style="width: 200px;">
+              <col class="col-actions" style="width: 120px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2">Employer#</th><th rowspan="2">Employer Name</th><th rowspan="2">Payer Type</th><th rowspan="2">Address</th><th rowspan="2">No. of EEs</th><th rowspan="2">Principal</th><th colspan="3" class="header-group-established">Established Collectibles</th><th colspan="3" class="header-group-payment">Payment</th><th rowspan="2">Total</th><th colspan="2" class="header-group-soa">1st SOA Served</th><th colspan="2" class="header-group-soa">2nd SOA Served</th><th colspan="2" class="header-group-soa">3rd SOA Served</th><th colspan="2" class="header-group-soa">Billing Served</th><th rowspan="2">Date of<br>Coverage</th><th rowspan="2">Date<br>Referred to<br>Legal</th><th colspan="3" class="header-group-demand">Demand Letter</th><th colspan="3" class="header-group-case">Case Details</th><th rowspan="2" class="th-status">Status</th><th rowspan="2" class="th-actions">Actions</th>
+              </tr>
+              <tr>
+                <th>Interest</th><th>Penalty</th><th>Total</th><th>Principal</th><th>Interest</th><th>Penalty</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Date Delivered</th><th>Person Received</th><th>Handling Lawyer</th><th>Docket #</th><th>Date</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ao-view" data-ao-view="AO3">
+        <div class="ao-urgent-banner" data-ao-banner="AO3" hidden>
+          <div class="ao-banner-content">
+            <div class="ao-banner-text">
+              <strong>ACTION REQUIRED:</strong> <span class="ao-banner-count" data-banner-count="AO3">0</span> account(s) in AO3 jurisdiction have exceeded their 15-day compliance deadline.
+            </div>
+          </div>
+          <div class="ao-banner-actions">
+            <button class="ao-banner-btn ao-banner-filter-btn" type="button" data-banner-filter="AO3">Filter Overdue Accounts</button>
+            <button class="ao-banner-btn ao-banner-review-btn" type="button">View Action Sheet</button>
+          </div>
+        </div>
+        <div class="ao-sheet-tabs" role="tablist">
+          <button class="ao-sheet-tab active" type="button" data-sheet="ALL">All Records <span class="sheet-count" data-sheet-count="ALL">0</span></button>
+          <button class="ao-sheet-tab ao-tab-due" type="button" data-sheet="DUE">Due for Escalation <span class="sheet-count sheet-count-due" data-sheet-count="DUE">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="RP">RP - Regularly Paying <span class="sheet-count" data-sheet-count="RP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="IP">IP - Intermittently Paying <span class="sheet-count" data-sheet-count="IP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="NP">NP - Non-Paying <span class="sheet-count" data-sheet-count="NP">0</span></button>
+        </div>
+        <div class="ao-table-filters" aria-label="AO3 table filters">
+          <label class="ao-table-search">
+            <input type="search" placeholder="Search by SSS Number, Member Name, or Queue #..." aria-label="Search AO3 records">
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by date</span>
+            <input type="date" data-filter-date aria-label="Filter AO3 by billing date">
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by address</span>
+            <select data-filter-address aria-label="Filter by Address / Location">
+              <option value="">All Locations / Addresses</option>
+              <option value="Toledo">Toledo City</option>
+              <option value="Balamban">Balamban</option>
+              <option value="Pinamungajan">Pinamungajan</option>
+              <option value="Aloguinsan">Aloguinsan</option>
+              <option value="Asturias">Asturias</option>
+              <option value="Tuburan">Tuburan</option>
+            </select>
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by status</span>
+            <select data-filter-status aria-label="Filter status">
+              <option value="">All Status</option>
+              <option value="1st SOA Served">1st SOA Served</option>
+              <option value="2nd SOA Served">2nd SOA Served</option>
+              <option value="3rd SOA Served">3rd SOA Served</option>
+              <option value="due date">Due for Next Action (15-Day Lapsed)</option>
+              <option value="Referred to Legal">Referred to Legal</option>
+            </select>
+          </label>
+        </div>
+        <div class="ao-table-toolbar">
+          <div class="ao-table-title">
+            <span class="ao-title-badge">AO3</span>
+            <span class="ao-title-text">ACCOUNT OFFICER 3 DATABASE</span>
+          </div>
+          <div class="ao-table-actions">
+            <button class="table-export-btn" type="button" data-table-export="AO3">Export CSV</button>
+            <button class="table-delete-btn" type="button" data-table-delete="AO3" hidden>Delete selected</button>
+          </div>
+        </div>
+        <div class="ao-table-wrap">
+          <table class="ao-table">
+            <colgroup>
+              <col class="col-er-num" style="width: 120px;">
+              <col class="col-er-name" style="width: 185px;">
+              <col class="col-payer-type" style="width: 165px;">
+              <col class="col-address" style="width: 175px;">
+              <col class="col-ees" style="width: 90px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date-soa" style="width: 140px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 130px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 135px;">
+              <col class="col-lawyer" style="width: 140px;">
+              <col class="col-docket" style="width: 110px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-status" style="width: 400px;">
+              <col class="col-person" style="width: 200px;">
+              <col class="col-actions" style="width: 120px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2">Employer#</th><th rowspan="2">Employer Name</th><th rowspan="2">Payer Type</th><th rowspan="2">Address</th><th rowspan="2">No. of EEs</th><th rowspan="2">Principal</th><th colspan="3" class="header-group-established">Established Collectibles</th><th colspan="3" class="header-group-payment">Payment</th><th rowspan="2">Total</th><th colspan="2" class="header-group-soa">1st SOA Served</th><th colspan="2" class="header-group-soa">2nd SOA Served</th><th colspan="2" class="header-group-soa">3rd SOA Served</th><th colspan="2" class="header-group-soa">Billing Served</th><th rowspan="2">Date of<br>Coverage</th><th rowspan="2">Date<br>Referred to<br>Legal</th><th colspan="3" class="header-group-demand">Demand Letter</th><th colspan="3" class="header-group-case">Case Details</th><th rowspan="2" class="th-status">Status</th><th rowspan="2" class="th-actions">Actions</th>
+              </tr>
+              <tr>
+                <th>Interest</th><th>Penalty</th><th>Total</th><th>Principal</th><th>Interest</th><th>Penalty</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Date Delivered</th><th>Person Received</th><th>Handling Lawyer</th><th>Docket #</th><th>Date</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ao-view" data-ao-view="MasterFile">
+        <div class="ao-urgent-banner" data-ao-banner="MasterFile" hidden>
+          <div class="ao-banner-content">
+            <div class="ao-banner-text">
+              <strong>ACTION REQUIRED:</strong> <span class="ao-banner-count" data-banner-count="MasterFile">0</span> total branch account(s) have exceeded their 15-day compliance deadline.
+            </div>
+          </div>
+          <div class="ao-banner-actions">
+            <button class="ao-banner-btn ao-banner-filter-btn" type="button" data-banner-filter="MasterFile">Filter Overdue Accounts</button>
+            <button class="ao-banner-btn ao-banner-review-btn" type="button">View Action Sheet</button>
+          </div>
+        </div>
+        <div class="ao-sheet-tabs" role="tablist">
+          <button class="ao-sheet-tab active" type="button" data-sheet="ALL">All Records <span class="sheet-count" data-sheet-count="ALL">0</span></button>
+          <button class="ao-sheet-tab ao-tab-due" type="button" data-sheet="DUE">Due for Escalation <span class="sheet-count sheet-count-due" data-sheet-count="DUE">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="RP">RP - Regularly Paying <span class="sheet-count" data-sheet-count="RP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="IP">IP - Intermittently Paying <span class="sheet-count" data-sheet-count="IP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="NP">NP - Non-Paying <span class="sheet-count" data-sheet-count="NP">0</span></button>
+        </div>
+        <div class="ao-table-filters masterfile-table-filters" aria-label="MasterFile table filters">
+          <label class="ao-table-search">
+            <input type="search" placeholder="Search across all Toledo records..." aria-label="Search all records">
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by branch</span>
+            <select data-filter-branch aria-label="Filter by assigned branch">
+              <option value="">All Account Officers</option>
+              <option value="AO1">AO1</option>
+              <option value="AO2">AO2</option>
+              <option value="AO3">AO3</option>
+            </select>
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by date</span>
+            <input type="date" data-filter-date aria-label="Filter MasterFile by billing date">
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by address</span>
+            <select data-filter-address aria-label="Filter by Address / Location">
+              <option value="">All Locations / Addresses</option>
+              <option value="Toledo">Toledo City</option>
+              <option value="Balamban">Balamban</option>
+              <option value="Pinamungajan">Pinamungajan</option>
+              <option value="Aloguinsan">Aloguinsan</option>
+              <option value="Asturias">Asturias</option>
+              <option value="Tuburan">Tuburan</option>
+            </select>
+          </label>
+          <label>
+            <span class="visually-hidden">Filter by status</span>
+            <select data-filter-status aria-label="Filter status">
+              <option value="">All Status</option>
+              <option value="1st SOA Served">1st SOA Served</option>
+              <option value="2nd SOA Served">2nd SOA Served</option>
+              <option value="3rd SOA Served">3rd SOA Served</option>
+              <option value="due date">Due for Next Action (15-Day Lapsed)</option>
+              <option value="Referred to Legal">Referred to Legal</option>
+            </select>
+          </label>
+        </div>
+        <div class="ao-table-toolbar">
+          <div class="ao-table-title">
+            <span class="ao-title-badge">MASTERFILE</span>
+            <span class="ao-title-text">SSS TOLEDO ALL BRANCH RECORDS</span>
+          </div>
+          <div class="ao-table-actions">
+            <button class="table-export-btn" type="button" data-table-export="MasterFile">Export CSV</button>
+            <button class="table-delete-btn" type="button" data-table-delete="MasterFile" hidden>Delete selected</button>
+          </div>
+        </div>
+        <div class="ao-table-wrap">
+          <table class="ao-table">
+            <colgroup>
+              <col class="col-er-num" style="width: 120px;">
+              <col class="col-er-name" style="width: 185px;">
+              <col class="col-payer-type" style="width: 165px;">
+              <col class="col-address" style="width: 175px;">
+              <col class="col-ees" style="width: 90px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 105px;">
+              <col class="col-amount" style="width: 115px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date-soa" style="width: 140px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 130px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-date" style="width: 135px;">
+              <col class="col-lawyer" style="width: 140px;">
+              <col class="col-docket" style="width: 110px;">
+              <col class="col-date" style="width: 120px;">
+              <col class="col-status" style="width: 400px;">
+              <col class="col-person" style="width: 200px;">
+              <col class="col-actions" style="width: 120px;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2">Employer#</th><th rowspan="2">Employer Name</th><th rowspan="2">Payer Type</th><th rowspan="2">Address</th><th rowspan="2">No. of EEs</th><th rowspan="2">Principal</th><th colspan="3" class="header-group-established">Established Collectibles</th><th colspan="3" class="header-group-payment">Payment</th><th rowspan="2">Total</th><th colspan="2" class="header-group-soa">1st SOA Served</th><th colspan="2" class="header-group-soa">2nd SOA Served</th><th colspan="2" class="header-group-soa">3rd SOA Served</th><th colspan="2" class="header-group-soa">Billing Served</th><th rowspan="2">Date of<br>Coverage</th><th rowspan="2">Date<br>Referred to<br>Legal</th><th colspan="3" class="header-group-demand">Demand Letter</th><th colspan="3" class="header-group-case">Case Details</th><th rowspan="2" class="th-status">Status</th><th rowspan="2" class="th-actions">Actions</th>
+              </tr>
+              <tr>
+                <th>Interest</th><th>Penalty</th><th>Total</th><th>Principal</th><th>Interest</th><th>Penalty</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Person Received</th><th>Date</th><th>Date Delivered</th><th>Person Received</th><th>Handling Lawyer</th><th>Docket #</th><th>Date</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    </main>
+
+    <div class="modal-backdrop" id="tableDashboardModal" hidden>
+      <section class="table-dashboard-modal" role="dialog" aria-modal="true" aria-labelledby="tableDashboardTitle">
+        <div class="employer-modal-header">
+          <h2 id="tableDashboardTitle">AO1 DASHBOARD</h2>
+          <button class="modal-close-btn" id="tableDashboardClose" type="button" aria-label="Close dashboard">&times;</button>
+        </div>
+        <div class="table-dashboard-content">
+          <section class="metrics-row metrics-row-5">
+            <div class="metric-card"><div class="metric-header metric-blue">TOTAL ENCODED</div><div class="metric-value" data-dashboard-metric="total">0</div></div>
+            <div class="metric-card"><div class="metric-header metric-lightblue">TOTAL COLLECTIBLES</div><div class="metric-value" data-dashboard-metric="billed">₱0.00</div></div>
+            <div class="metric-card"><div class="metric-header metric-green">TOTAL COLLECTED</div><div class="metric-value" data-dashboard-metric="paid">₱0.00</div></div>
+            <div class="metric-card"><div class="metric-header metric-gold">MONTHLY TARGET</div><div class="metric-value" data-dashboard-metric="target">₱5,000,000.00</div></div>
+            <div class="metric-card"><div class="metric-header metric-green">COLLECTION RATE</div><div class="metric-value" data-dashboard-metric="accomplishment">0%</div></div>
+          </section>
+          <section class="metrics-row metrics-row-5">
+            <div class="metric-card"><div class="metric-header metric-lightblue">1ST SOA SERVED</div><div class="metric-value" data-dashboard-metric="soa1Count">0</div></div>
+            <div class="metric-card"><div class="metric-header metric-gold">2ND SOA SERVED</div><div class="metric-value" data-dashboard-metric="soa2Count">0</div></div>
+            <div class="metric-card"><div class="metric-header metric-red">3RD SOA SERVED</div><div class="metric-value" data-dashboard-metric="soa3Count">0</div></div>
+            <div class="metric-card"><div class="metric-header metric-red">REFERRED TO LEGAL</div><div class="metric-value" data-dashboard-metric="legalCount">0</div></div>
+            <div class="metric-card"><div class="metric-header metric-gold">15-DAY ACTION</div><div class="metric-value" data-dashboard-metric="dueCount">0</div></div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- 1-Click Statement of Account & Billing Breakdown Modal -->
+    <div class="modal-backdrop" id="billingHistoryModal" hidden>
+      <section class="modal-card billing-history-modal-card" role="dialog" aria-modal="true" aria-labelledby="billingHistoryTitle">
+        <div class="employer-modal-header">
+          <h2 id="billingHistoryTitle">STATEMENT OF ACCOUNT &amp; BILLING BREAKDOWN</h2>
+          <button class="modal-close-btn" id="billingHistoryClose" type="button" aria-label="Close statement">&times;</button>
+        </div>
+        <div class="billing-history-body" id="billingHistoryBody">
+          <!-- Populated dynamically with SOA stage breakdown -->
+        </div>
+        <div class="billing-history-actions">
+          <button class="billing-edit-btn" id="billingHistoryEditBtn" type="button">Edit Account Details</button>
+          <button class="billing-close-btn" id="billingHistoryDismissBtn" type="button">Close</button>
+        </div>
+      </section>
+    </div>
+
+    <main class="org-chart-page" id="orgChartModal" hidden aria-labelledby="orgChartTitle">
+        <div class="employer-modal-header org-chart-header">
+          <div class="org-chart-header-meta">
+            <h2 id="orgChartTitle">ORGANIZATIONAL CHART</h2>
+          </div>
+        </div>
+        <div class="org-chart-content">
+          <div class="org-chart-level org-chart-root-level" data-org-chart-group="root"></div>
+          <div class="org-chart-branches">
+            <div class="org-chart-level org-chart-admin-level" data-org-chart-group="admin"></div>
+            <div class="org-chart-level org-chart-user-level" data-org-chart-group="users"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Edit Officer Profile & Assigned Area Modal -->
+    <div class="modal-backdrop" id="editOfficerModal" hidden>
+      <section class="modal-card edit-officer-modal-card" role="dialog" aria-modal="true" aria-labelledby="editOfficerTitle">
+        <div class="modal-card-header">
+          <h2 id="editOfficerTitle">Edit Officer Profile &amp; Assigned Area</h2>
+          <button class="modal-card-close" id="editOfficerClose" type="button" aria-label="Close modal">&times;</button>
+        </div>
+        <form class="edit-officer-form" id="editOfficerForm">
+          <input type="hidden" name="officerId">
+          <div class="officer-preview-card">
+            <div class="officer-preview-avatar-wrap">
+              <img class="officer-preview-avatar-img" id="officerPreviewImg" src="" alt="Officer Avatar" hidden>
+              <span class="officer-preview-fallback" id="officerPreviewFallback">BA</span>
+            </div>
+            <div class="officer-preview-info">
+              <h3 id="officerPreviewName">Admin</h3>
+              <p id="officerPreviewUsername">@admin</p>
+            </div>
+          </div>
+
+          <label>
+            <span>Full Name / Officer Title</span>
+            <input name="officerFullName" type="text" placeholder="e.g. Branch Administrator">
+          </label>
+
+          <label>
+            <span>Profile Photo URL</span>
+            <input name="officerPhotoUrl" id="officerPhotoUrlInput" type="text" placeholder="https://... or data:image/...">
+          </label>
+
+          <label class="officer-file-label">
+            <span>Or Choose Image File</span>
+            <input type="file" id="officerPhotoFileInput" accept="image/*">
+          </label>
+
+          <label>
+            <span>Assigned Jurisdiction / Location Area</span>
+            <textarea name="officerAssignedPlaces" rows="3" placeholder="e.g. Toledo City (Urban &amp; Commercial Districts)"></textarea>
+          </label>
+
+          <p class="officer-edit-error" id="editOfficerError" role="alert" hidden></p>
+
+          <div class="edit-officer-actions">
+            <button class="btn-cancel" id="editOfficerCancel" type="button">Cancel</button>
+            <button class="btn-save" type="submit">Save Changes</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop delete-confirm-backdrop" id="deleteConfirmModal" hidden>
+      <section class="delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+        <button class="delete-confirm-close" id="deleteConfirmClose" type="button" aria-label="Close delete confirmation">&times;</button>
+        <div class="delete-confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+        </div>
+        <h2 id="deleteConfirmTitle">Delete Settled Employer?</h2>
+        <p>Are you sure you want to delete this record? This action cannot be undone.</p>
+        <p class="delete-confirm-error" id="deleteConfirmError" role="alert" hidden></p>
+        <div class="delete-confirm-actions">
+          <button class="delete-cancel-btn" id="deleteConfirmCancel" type="button">No, cancel</button>
+          <button class="delete-approve-btn" id="deleteConfirmApprove" type="button">Yes, I'm sure</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop logout-confirm-backdrop" id="logoutConfirmModal" hidden>
+      <section class="logout-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle">
+        <button class="logout-confirm-close" id="logoutConfirmClose" type="button" aria-label="Close logout confirmation">&times;</button>
+        <div class="logout-confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </div>
+        <h2 id="logoutConfirmTitle">Are you sure you want to log out?</h2>
+        <p>You'll need to sign in again to access your dashboard.</p>
+        <div class="logout-confirm-actions">
+          <button class="logout-cancel-btn" id="logoutConfirmCancel" type="button">Cancel</button>
+          <button class="logout-approve-btn" id="logoutConfirmApprove" type="button">Log out</button>
+        </div>
+      </section>
+    </div>
+
+    <main class="calendar-page" id="calendarModal" hidden aria-labelledby="calendarTitle">
+      <section class="calendar-modal">
+        <div class="calendar-modal-header">
+          <h2 id="calendarTitle">CALENDAR</h2>
+        </div>
+        <div class="calendar-toolbar">
+          <button class="calendar-nav-btn" id="calendarPrevious" type="button" aria-label="Previous month">&#8592;</button>
+          <h3 id="calendarMonthLabel"></h3>
+          <button class="calendar-nav-btn" id="calendarNext" type="button" aria-label="Next month">&#8594;</button>
+          <button class="calendar-add-btn" id="calendarAddEvent" type="button">Add event</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="calendarEventModal" hidden>
+      <section class="calendar-event-modal" role="dialog" aria-modal="true" aria-labelledby="calendarEventTitle">
+        <div class="calendar-modal-header">
+          <h2 id="calendarEventTitle">ADD EVENT</h2>
+          <button class="modal-close-btn" id="calendarEventClose" type="button" aria-label="Close event form">&times;</button>
+        </div>
+        <form id="calendarEventForm" class="calendar-event-form">
+          <label>Event title<input name="title" type="text" required maxlength="120"></label>
+          <label>Date<input name="date" type="date" required></label>
+          <label>Description<textarea name="description" rows="4"></textarea></label>
+          <p class="calendar-error" id="calendarError" role="alert" hidden></p>
+          <button class="calendar-add-btn" type="submit">Save event</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="calendarSummaryModal" hidden>
+      <section class="calendar-event-modal" role="dialog" aria-modal="true" aria-labelledby="calendarSummaryTitle">
+        <div class="calendar-modal-header">
+          <h2 id="calendarSummaryTitle">EVENT SUMMARY</h2>
+          <button class="modal-close-btn" id="calendarSummaryClose" type="button" aria-label="Close event summary">&times;</button>
+        </div>
+        <div class="calendar-summary" id="calendarSummary"></div>
+        <div class="calendar-summary-actions">
+          <button class="calendar-add-btn" id="calendarEditEvent" type="button">Edit event</button>
+          <button class="delete-approve-btn" id="calendarDeleteEvent" type="button">Delete event</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="calendarNotificationModal" hidden>
+      <section class="calendar-event-modal calendar-notification-modal" role="dialog" aria-modal="true" aria-labelledby="calendarNotificationTitle">
+        <div class="calendar-modal-header">
+          <h2 id="calendarNotificationTitle">TODAY'S EVENTS</h2>
+          <button class="modal-close-btn" id="calendarNotificationClose" type="button" aria-label="Close today's events">&times;</button>
+        </div>
+        <div class="calendar-summary" id="calendarNotificationSummary"></div>
+        <div class="calendar-notification-actions">
+          <button class="calendar-add-btn" id="calendarNotificationOpen" type="button">Open calendar</button>
+          <button class="calendar-dismiss-btn" id="calendarNotificationDismiss" type="button">Dismiss</button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
