@@ -3,11 +3,31 @@ const crypto = require('node:crypto');
 const path = require('node:path');
 require('dotenv').config();
 
-const { getIsPg, get, all, run, executeQuery, hashPassword, initDb } = require('./db');
+const { getSupabase, hashPassword, initDb } = require('./db');
 
 const app = express();
 const APP_SESSION_SECRET = process.env.APP_SESSION_SECRET || 'sss-local-dev-secret-change-me';
 const RBAC_ALLOWED_ROLES = ['Super Admin', 'Admin', 'Account Officer 1', 'Account Officer 2', 'Account Officer 3'];
+
+const EMPLOYER_UPDATABLE_FIELDS = [
+  'employer_number', 'employer_name', 'payer_type', 'address', 'address_line1', 'address_country', 'address_state',
+  'address_city', 'address_barangay', 'address_postal_code', 'principal', 'penalty', 'interest', 'total_amount',
+  'billing_date', 'coverage_date', 'soa_date', 'employee_count', 'payment_principal', 'payment_interest',
+  'payment_penalty', 'payment_total', 'soa2_date', 'soa2_person_received', 'soa2_principal', 'soa2_penalty', 'soa2_interest', 'soa2_total',
+  'soa3_date', 'soa3_person_received', 'soa3_principal', 'soa3_penalty', 'soa3_interest', 'soa3_total', 'billing_person_received',
+  'legal_referral_date', 'demand_letter_date', 'demand_letter_received_date', 'demand_person_received', 'person_received',
+  'handling_lawyer', 'docket_number', 'case_date', 'status', 'forwarded_stage', 'forwarded_date',
+];
+
+const pickFields = (source, allowedFields) => {
+  const result = {};
+  for (const field of allowedFields) {
+    if (Object.prototype.hasOwnProperty.call(source, field)) {
+      result[field] = source[field];
+    }
+  }
+  return result;
+};
 
 const signAppToken = (payload) => {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'sss-rbac' })).toString('base64url');
@@ -94,10 +114,27 @@ const validateRbacLogin = (profile, allowedRoles = RBAC_ALLOWED_ROLES) => {
   return { valid: true, role };
 };
 
+const escapePostgrestFilterValue = (value) =>
+  `"${String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
 const findUserByLoginIdentifier = async (loginIdentifier) => {
   const normalized = String(loginIdentifier || '').trim().toLowerCase();
   if (!normalized) return null;
-  return get('SELECT * FROM users WHERE LOWER(email) = $1 OR LOWER(username) = $1', [normalized]);
+
+  const quoted = escapePostgrestFilterValue(normalized);
+  const { data, error } = await getSupabase()
+    .from('users')
+    .select('*')
+    .or(`email.ilike.${quoted},username.ilike.${quoted}`);
+
+  if (error) throw error;
+
+  // Exact match check prevents ILIKE wildcard chars (_ or %) from over-matching
+  return (data || []).find(
+    (user) =>
+      String(user.email || '').trim().toLowerCase() === normalized ||
+      String(user.username || '').trim().toLowerCase() === normalized
+  ) || null;
 };
 
 app.use(express.json({ limit: '50mb' }));
@@ -106,7 +143,7 @@ app.use(express.static(path.join(__dirname, '..')));
 
 // Health check
 app.get('/api/health', (_request, response) => {
-  response.json({ status: 'ok', database: getIsPg() ? 'postgresql' : 'sqlite' });
+  response.json({ status: 'ok', database: 'supabase' });
 });
 
 // Authentication / Login
@@ -207,10 +244,14 @@ app.get('/api/users', async (request, response) => {
   if (!(await requireAuthenticatedUser(request, response))) return;
 
   try {
-    const users = await all(
-      'SELECT id, username, email, full_name, role, is_active, avatar_url, assigned_places FROM users ORDER BY role ASC, full_name ASC'
-    );
-    return response.json(users);
+    const { data: users, error } = await getSupabase()
+      .from('users')
+      .select('id, username, email, full_name, role, is_active, avatar_url, assigned_places')
+      .order('role', { ascending: true })
+      .order('full_name', { ascending: true });
+
+    if (error) throw error;
+    return response.json(users || []);
   } catch (error) {
     console.error('Error loading users:', error);
     return response.status(500).json({ error: 'Unable to load user accounts.' });
@@ -224,37 +265,25 @@ const handleUpdateUser = async (request, response) => {
   const targetId = request.params.id;
   const { full_name, avatar_url, assigned_places } = request.body || {};
 
+  const updates = { updated_at: new Date().toISOString() };
+  if (full_name !== undefined && full_name !== null) updates.full_name = full_name;
+  if (avatar_url !== undefined && avatar_url !== null) updates.avatar_url = avatar_url;
+  if (assigned_places !== undefined && assigned_places !== null) updates.assigned_places = assigned_places;
+
   try {
-    if (getIsPg()) {
-      const updated = await get(
-        `UPDATE users
-         SET full_name = COALESCE($1, full_name),
-             avatar_url = CASE WHEN $2::text IS NOT NULL THEN $2::text ELSE avatar_url END,
-             assigned_places = CASE WHEN $3::text IS NOT NULL THEN $3::text ELSE assigned_places END,
-             updated_at = NOW()
-         WHERE id = $4
-         RETURNING id, username, email, full_name, role, is_active, avatar_url, assigned_places`,
-        [full_name ?? null, avatar_url !== undefined ? avatar_url : null, assigned_places !== undefined ? assigned_places : null, targetId]
-      );
-      if (!updated) return response.status(404).json({ error: 'User not found.' });
-      return response.json(updated);
-    } else {
-      await run(
-        `UPDATE users
-         SET full_name = COALESCE($1, full_name),
-             avatar_url = CASE WHEN $2 IS NOT NULL THEN $2 ELSE avatar_url END,
-             assigned_places = CASE WHEN $3 IS NOT NULL THEN $3 ELSE assigned_places END,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $4`,
-        [full_name ?? null, avatar_url !== undefined ? avatar_url : null, assigned_places !== undefined ? assigned_places : null, targetId]
-      );
-      const updated = await get(
-        'SELECT id, username, email, full_name, role, is_active, avatar_url, assigned_places FROM users WHERE id = $1',
-        [targetId]
-      );
-      if (!updated) return response.status(404).json({ error: 'User not found.' });
-      return response.json(updated);
+    const { data: updated, error } = await getSupabase()
+      .from('users')
+      .update(updates)
+      .eq('id', targetId)
+      .select('id, username, email, full_name, role, is_active, avatar_url, assigned_places')
+      .maybeSingle();
+
+    if (error) {
+      if (error.code === '22P02') return response.status(404).json({ error: 'User not found.' });
+      throw error;
     }
+    if (!updated) return response.status(404).json({ error: 'User not found.' });
+    return response.json(updated);
   } catch (error) {
     console.error('Error updating user profile:', error);
     return response.status(500).json({ error: 'Unable to update user details.' });
@@ -270,12 +299,25 @@ app.get('/api/calendar-events', async (request, response) => {
   if (!user) return;
 
   try {
-    const adminOwner = await get('SELECT id FROM users WHERE LOWER(username) = LOWER($1)', ['admin']);
+    const supabase = getSupabase();
+    const { data: adminOwner, error: adminError } = await supabase
+      .from('users')
+      .select('id')
+      .ilike('username', 'admin')
+      .maybeSingle();
+
+    if (adminError) throw adminError;
     const fallbackOwnerId = adminOwner?.id || null;
-    const events = await all(
-      'SELECT id, title, event_date, start_time, end_time, description, created_by, created_at FROM calendar_events ORDER BY event_date ASC, start_time ASC'
-    );
-    const scopedEvents = filterCalendarEventsForUser(events, user.userId, fallbackOwnerId)
+
+    const { data: events, error: eventsError } = await supabase
+      .from('calendar_events')
+      .select('id, title, event_date, start_time, end_time, description, created_by, created_at')
+      .order('event_date', { ascending: true })
+      .order('start_time', { ascending: true });
+
+    if (eventsError) throw eventsError;
+
+    const scopedEvents = filterCalendarEventsForUser(events || [], user.userId, fallbackOwnerId)
       .map((event) => ({
         ...event,
         event_date: normalizeCalendarDateValue(event.event_date),
@@ -311,28 +353,17 @@ app.post('/api/calendar-events', async (request, response) => {
   }
 
   try {
-    if (getIsPg()) {
-      const created = await get(
-        `INSERT INTO calendar_events (title, event_date, start_time, end_time, description, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-        [event.title, event.event_date, event.start_time, event.end_time, event.description, event.created_by]
-      );
-      return response.status(201).json({
-        ...created,
-        event_date: normalizeCalendarDateValue(created.event_date),
-      });
-    } else {
-      const result = await run(
-        `INSERT INTO calendar_events (title, event_date, start_time, end_time, description, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [event.title, event.event_date, event.start_time, event.end_time, event.description, event.created_by]
-      );
-      const created = await get('SELECT * FROM calendar_events WHERE id = $1', [result.lastID]);
-      return response.status(201).json({
-        ...created,
-        event_date: normalizeCalendarDateValue(created.event_date),
-      });
-    }
+    const { data: created, error } = await getSupabase()
+      .from('calendar_events')
+      .insert([event])
+      .select('*')
+      .single();
+
+    if (error) throw error;
+    return response.status(201).json({
+      ...created,
+      event_date: normalizeCalendarDateValue(created.event_date),
+    });
   } catch (error) {
     console.error('Error saving calendar event:', error);
     return response.status(500).json({ error: 'Unable to save calendar event.' });
@@ -357,7 +388,14 @@ const handleUpdateCalendarEvent = async (request, response) => {
   }
 
   try {
-    const existing = await get('SELECT id, created_by FROM calendar_events WHERE id = $1', [eventId]);
+    const supabase = getSupabase();
+    const { data: existing, error: fetchError } = await supabase
+      .from('calendar_events')
+      .select('id, created_by')
+      .eq('id', eventId)
+      .maybeSingle();
+
+    if (fetchError) throw fetchError;
     if (!existing) return response.status(404).json({ error: 'Event not found.' });
 
     const isAdmin = ['Admin', 'Super Admin'].includes(String(user.role || '').trim());
@@ -366,23 +404,19 @@ const handleUpdateCalendarEvent = async (request, response) => {
       return response.status(403).json({ error: 'You can only edit events you created.' });
     }
 
-    if (getIsPg()) {
-      const updated = await get(
-        `UPDATE calendar_events
-         SET title = $1, event_date = $2, description = $3
-         WHERE id = $4 RETURNING *`,
-        [title, eventDate, description, eventId]
-      );
-      return response.json({ ...updated, event_date: normalizeCalendarDateValue(updated.event_date) });
-    }
+    const { data: updated, error: updateError } = await supabase
+      .from('calendar_events')
+      .update({
+        title,
+        event_date: eventDate,
+        description,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', eventId)
+      .select('*')
+      .maybeSingle();
 
-    await run(
-      `UPDATE calendar_events
-       SET title = $1, event_date = $2, description = $3
-       WHERE id = $4`,
-      [title, eventDate, description, eventId]
-    );
-    const updated = await get('SELECT * FROM calendar_events WHERE id = $1', [eventId]);
+    if (updateError) throw updateError;
     if (!updated) return response.status(404).json({ error: 'Event not found.' });
     return response.json({ ...updated, event_date: normalizeCalendarDateValue(updated.event_date) });
   } catch (error) {
@@ -404,7 +438,14 @@ app.delete('/api/calendar-events/:id', async (request, response) => {
   }
 
   try {
-    const existing = await get('SELECT id, created_by FROM calendar_events WHERE id = $1', [eventId]);
+    const supabase = getSupabase();
+    const { data: existing, error: fetchError } = await supabase
+      .from('calendar_events')
+      .select('id, created_by')
+      .eq('id', eventId)
+      .maybeSingle();
+
+    if (fetchError) throw fetchError;
     if (!existing) return response.status(404).json({ error: 'Event not found.' });
 
     const isAdmin = ['Admin', 'Super Admin'].includes(String(user.role || '').trim());
@@ -413,13 +454,15 @@ app.delete('/api/calendar-events/:id', async (request, response) => {
       return response.status(403).json({ error: 'You can only delete events you created.' });
     }
 
-    if (getIsPg()) {
-      const deleted = await get('DELETE FROM calendar_events WHERE id = $1 RETURNING id', [eventId]);
-      if (!deleted) return response.status(404).json({ error: 'Event not found.' });
-      return response.status(204).send();
-    }
+    const { data: deleted, error: deleteError } = await supabase
+      .from('calendar_events')
+      .delete()
+      .eq('id', eventId)
+      .select('id')
+      .maybeSingle();
 
-    await run('DELETE FROM calendar_events WHERE id = $1', [eventId]);
+    if (deleteError) throw deleteError;
+    if (!deleted) return response.status(404).json({ error: 'Event not found.' });
     return response.status(204).send();
   } catch (error) {
     console.error('Error deleting calendar event:', error);
@@ -433,8 +476,13 @@ app.get('/api/employers', async (request, response) => {
   if (!user) return;
 
   try {
-    const employers = await all('SELECT * FROM employers ORDER BY created_at ASC');
-    return response.json(filterEmployersForUser(employers, user));
+    const { data: employers, error } = await getSupabase()
+      .from('employers')
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+    return response.json(filterEmployersForUser(employers || [], user));
   } catch (error) {
     console.error('Error loading employers:', error);
     return response.status(500).json({ error: 'Unable to load employers.' });
@@ -447,8 +495,12 @@ app.get('/api/employer-summary', async (request, response) => {
   if (!user) return;
 
   try {
-    const data = await all('SELECT assigned_view, status, payer_type, total_amount, payment_total, soa_date, billing_date, soa2_date, soa3_date FROM employers');
-    const scopedData = filterEmployersForUser(data, user);
+    const { data, error } = await getSupabase()
+      .from('employers')
+      .select('assigned_view, status, payer_type, total_amount, payment_total, soa_date, billing_date, soa2_date, soa3_date');
+
+    if (error) throw error;
+    const scopedData = filterEmployersForUser(data || [], user);
 
     const now = new Date();
     const isDueRecord = (employer) => {
@@ -525,35 +577,17 @@ app.post('/api/employers', async (request, response) => {
     return response.status(400).json({ error: 'Missing required employer fields.' });
   }
 
-  const employerFields = [
-    'assigned_view', 'employer_number', 'employer_name', 'payer_type', 'address', 'address_line1', 'address_country', 'address_state',
-    'address_city', 'address_barangay', 'address_postal_code', 'principal', 'penalty', 'interest', 'total_amount',
-    'billing_date', 'coverage_date', 'soa_date', 'employee_count', 'payment_principal', 'payment_interest',
-    'payment_penalty', 'payment_total', 'soa2_date', 'soa2_person_received', 'soa2_principal', 'soa2_penalty', 'soa2_interest', 'soa2_total',
-    'soa3_date', 'soa3_person_received', 'soa3_principal', 'soa3_penalty', 'soa3_interest', 'soa3_total', 'billing_person_received',
-    'legal_referral_date', 'demand_letter_date', 'demand_letter_received_date', 'person_received', 'handling_lawyer', 'docket_number', 'case_date', 'status',
-    'forwarded_stage', 'forwarded_date',
-  ];
-
-  const presentFields = employerFields.filter((field) => Object.prototype.hasOwnProperty.call(employer, field));
-  const placeholders = presentFields.map((_, index) => `$${index + 1}`).join(', ');
-  const values = presentFields.map((field) => employer[field]);
+  const insertPayload = pickFields(employer, ['assigned_view', ...EMPLOYER_UPDATABLE_FIELDS]);
 
   try {
-    if (getIsPg()) {
-      const created = await get(
-        `INSERT INTO employers (${presentFields.join(', ')}) VALUES (${placeholders}) RETURNING *`,
-        values
-      );
-      return response.status(201).json(created);
-    } else {
-      const result = await run(
-        `INSERT INTO employers (${presentFields.join(', ')}) VALUES (${placeholders})`,
-        values
-      );
-      const created = await get('SELECT * FROM employers WHERE id = $1', [result.lastID]);
-      return response.status(201).json(created);
-    }
+    const { data: created, error } = await getSupabase()
+      .from('employers')
+      .insert([insertPayload])
+      .select('*')
+      .single();
+
+    if (error) throw error;
+    return response.status(201).json(created);
   } catch (error) {
     console.error('Error inserting employer:', error);
     return response.status(500).json({ error: 'Unable to save employer.' });
@@ -572,41 +606,34 @@ app.patch('/api/employers', async (request, response) => {
   }
 
   const officerView = officerViewForRole(user.role);
-  const existing = await get('SELECT * FROM employers WHERE id = $1', [id]);
-  if (!existing || (officerView && existing.assigned_view !== officerView)) {
-    return response.status(404).json({ error: 'Employer was not found in your assigned view.' });
-  }
-
-  const employerFields = [
-    'employer_number', 'employer_name', 'payer_type', 'address', 'address_line1', 'address_country', 'address_state',
-    'address_city', 'address_barangay', 'address_postal_code', 'principal', 'penalty', 'interest', 'total_amount',
-    'billing_date', 'coverage_date', 'soa_date', 'employee_count', 'payment_principal', 'payment_interest',
-    'payment_penalty', 'payment_total', 'soa2_date', 'soa2_person_received', 'soa2_principal', 'soa2_penalty', 'soa2_interest', 'soa2_total',
-    'soa3_date', 'soa3_person_received', 'soa3_principal', 'soa3_penalty', 'soa3_interest', 'soa3_total', 'billing_person_received',
-    'legal_referral_date', 'demand_letter_date', 'demand_letter_received_date', 'person_received', 'handling_lawyer', 'docket_number', 'case_date', 'status',
-    'forwarded_stage', 'forwarded_date',
-  ];
-
-  const updateFields = employerFields.filter((field) => Object.prototype.hasOwnProperty.call(submittedEmployer, field));
-  if (updateFields.length === 0) {
-    return response.json(existing);
-  }
-
-  const setClause = updateFields.map((field, idx) => `${field} = $${idx + 1}`).join(', ');
-  const values = [...updateFields.map((field) => submittedEmployer[field]), id];
 
   try {
-    if (getIsPg()) {
-      const updated = await get(
-        `UPDATE employers SET ${setClause} WHERE id = $${values.length} RETURNING *`,
-        values
-      );
-      return response.json(updated);
-    } else {
-      await run(`UPDATE employers SET ${setClause} WHERE id = $${values.length}`, values);
-      const updated = await get('SELECT * FROM employers WHERE id = $1', [id]);
-      return response.json(updated);
+    const supabase = getSupabase();
+    const { data: existing, error: fetchError } = await supabase
+      .from('employers')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (fetchError) throw fetchError;
+    if (!existing || (officerView && existing.assigned_view !== officerView)) {
+      return response.status(404).json({ error: 'Employer was not found in your assigned view.' });
     }
+
+    const updatePayload = pickFields(submittedEmployer, EMPLOYER_UPDATABLE_FIELDS);
+    if (Object.keys(updatePayload).length === 0) {
+      return response.json(existing);
+    }
+
+    const { data: updated, error: updateError } = await supabase
+      .from('employers')
+      .update(updatePayload)
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (updateError) throw updateError;
+    return response.json(updated);
   } catch (error) {
     console.error('Error updating employer:', error);
     return response.status(500).json({ error: 'Unable to update employer.' });
@@ -624,17 +651,20 @@ app.delete('/api/employers', async (request, response) => {
   }
 
   const officerView = officerViewForRole(user.role);
-  const placeholders = ids.map((_, idx) => `$${idx + 1}`).join(', ');
+  const numericIds = ids.map(Number);
 
   try {
+    let query = getSupabase()
+      .from('employers')
+      .delete()
+      .in('id', numericIds);
+
     if (officerView) {
-      await run(
-        `DELETE FROM employers WHERE id IN (${placeholders}) AND assigned_view = $${ids.length + 1}`,
-        [...ids.map(Number), officerView]
-      );
-    } else {
-      await run(`DELETE FROM employers WHERE id IN (${placeholders})`, ids.map(Number));
+      query = query.eq('assigned_view', officerView);
     }
+
+    const { error } = await query;
+    if (error) throw error;
     return response.status(204).send();
   } catch (error) {
     console.error('Error deleting employers:', error);

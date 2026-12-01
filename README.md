@@ -45,9 +45,9 @@ The **SSS Toledo Account Management System (AMS)** streamlines and automates the
 - Live visual hierarchy showing Branch Administrator and subordinate Account Officers with dynamic SVG connectors.
 - In-place editing modal to update officer titles, contact details, profile avatars, and geographic jurisdictions.
 
-### 5. Dual-Mode Database Architecture
-- **Production-Ready**: Seamlessly connects to **PostgreSQL** (Supabase, Neon, AWS RDS, Render, etc.).
-- **Zero-Config Local Fallback**: Automatically falls back to embedded **SQLite3** (`data/sss_local.db`) for immediate offline development without requiring external database setups.
+### 5. Supabase Database Architecture
+- **Cloud-Native Persistence**: Connects directly to **Supabase** via `@supabase/supabase-js` (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`).
+- **Schema & Seeding**: Run [`supabase/schema.sql`](supabase/schema.sql) once in the Supabase SQL Editor, then run `npm run migrate` (or `npm start`) to verify tables and seed default users and sample employers.
 
 ---
 
@@ -55,7 +55,7 @@ The **SSS Toledo Account Management System (AMS)** streamlines and automates the
 
 - **Frontend**: Vanilla HTML5, Modern CSS (Glassmorphism, CSS Custom Properties, Responsive Layout), Vanilla JavaScript (ES6+), Chart.js.
 - **Backend**: Node.js, Express.js.
-- **Database**: PostgreSQL (`pg`) with automatic fallback to SQLite3 (`sqlite3`).
+- **Database**: Supabase (`@supabase/supabase-js`).
 - **Security**: HMAC-SHA256 authenticated sessions, SHA-256 password hashing.
 
 ---
@@ -79,13 +79,16 @@ The **SSS Toledo Account Management System (AMS)** streamlines and automates the
    npm install
    ```
 
-3. **Configure Environment Variables** (Optional for local SQLite):
+3. **Configure Environment Variables**:
    ```bash
    cp .env.example .env
    ```
-   *Edit `.env` to set your custom `PORT`, `APP_SESSION_SECRET`, or `DATABASE_URL` (PostgreSQL connection string).*
+   *Edit `.env` to set your `PORT`, `APP_SESSION_SECRET`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`.*
 
-4. **Start the application**:
+4. **Create Tables in Supabase**:
+   Open your **Supabase Dashboard → SQL Editor → New Query**, paste the contents of `supabase/schema.sql`, and click **Run**.
+
+5. **Start the application**:
    ```bash
    npm start
    ```
@@ -115,10 +118,12 @@ node tests/calendar-crud.test.js
 AMS-main/
 ├── api/
 │   ├── auth/              # Auth route handlers
-│   ├── db.js              # Database abstraction layer (PostgreSQL + SQLite fallback)
+│   ├── db.js              # Supabase client & initialization
+│   ├── migrate.js         # Table verification & seed runner
 │   ├── server.js          # Express API server & routes
 │   └── ...
-├── data/                  # Local SQLite database storage (git-ignored)
+├── supabase/
+│   └── schema.sql         # SQL schema to run in Supabase SQL Editor
 ├── tests/                 # Automated validation & test scripts
 ├── index.html             # Single-page operations portal interface
 ├── script.js              # Frontend client application logic

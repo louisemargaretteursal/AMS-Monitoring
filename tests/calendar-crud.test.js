@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const app = require('../api/server.js');
-const { initDb, executeQuery } = require('../api/db.js');
+const { initDb, getSupabase } = require('../api/db.js');
 const crypto = require('node:crypto');
 
 const runTest = async () => {
@@ -14,8 +14,14 @@ const runTest = async () => {
     return `${header}.${body}.${signature}`;
   };
 
-  const adminUser = await executeQuery("SELECT id FROM users WHERE LOWER(username) = 'admin'");
-  const adminId = adminUser?.rows?.[0]?.id || '1';
+  const { data: adminUser, error: adminError } = await getSupabase()
+    .from('users')
+    .select('id')
+    .ilike('username', 'admin')
+    .maybeSingle();
+
+  if (adminError) throw adminError;
+  const adminId = adminUser?.id || '1';
 
   const token = signAppToken({
     userId: adminId,

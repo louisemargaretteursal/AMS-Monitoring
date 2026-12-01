@@ -1,82 +1,69 @@
-const { Pool } = require('pg');
+const { createClient } = require('@supabase/supabase-js');
 const crypto = require('node:crypto');
 require('dotenv').config();
 
-const hashPassword = (password) => crypto.createHash('sha256').update(String(password)).digest('hex');
+const hashPassword = (password) =>
+  crypto.createHash('sha256').update(String(password)).digest('hex');
 
-const databaseUrl =
-  process.env.DATABASE_URL ||
-  process.env.POSTGRES_URL ||
-  process.env.PG_URL;
-
-if (!databaseUrl) {
-  console.error(
-    '\n[AMS] ERROR: No PostgreSQL connection string found.\n' +
-    '  Set DATABASE_URL in your .env file.\n' +
-    '  Example: DATABASE_URL=postgresql://postgres:postgres@localhost:5432/sss_toledo\n'
-  );
-  process.exit(1);
-}
-
-const isLocalhost =
-  databaseUrl.includes('localhost') || databaseUrl.includes('127.0.0.1');
-
-const pool = new Pool({
-  connectionString: databaseUrl,
-  ssl: isLocalhost ? false : { rejectUnauthorized: false },
-  connectionTimeoutMillis: 10000,
-  statement_timeout: 15000,
-  query_timeout: 15000,
-});
-
-pool.on('error', (err) => {
-  console.error('[AMS] Unexpected PostgreSQL pool error:', err.message);
-});
-
-/** Always true — PostgreSQL-only build */
-const getIsPg = () => true;
+let supabaseClient = null;
 
 /**
- * Run a parameterised query against PostgreSQL.
- * Uses $1, $2, ... placeholder style (native pg).
+ * Resolve Supabase credentials from environment variables.
+ * Prefers SUPABASE_SERVICE_ROLE_KEY on the backend so RLS does not block server queries.
  */
-const executeQuery = async (text, params = []) => {
-  const result = await pool.query(text, params);
-  return {
-    rows: result.rows || [],
-    rowCount: result.rowCount || 0,
-  };
-};
+const getSupabaseConfig = () => {
+  const url = (process.env.SUPABASE_URL || '').trim();
+  const key = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
 
-/** Return the first row or null. */
-const get = async (sql, params = []) => {
-  const result = await executeQuery(sql, params);
-  return result.rows[0] ?? null;
-};
-
-/** Return all rows as an array. */
-const all = async (sql, params = []) => {
-  const result = await executeQuery(sql, params);
-  return result.rows;
-};
-
-/** Execute a mutating statement (INSERT / UPDATE / DELETE). */
-const run = async (sql, params = []) => {
-  return executeQuery(sql, params);
+  return { url, key };
 };
 
 /**
- * Initialise the database: test connectivity then run the migration.
- * Called once at server start.
+ * Return a singleton Supabase client, validating configuration on first use.
+ */
+const getSupabase = () => {
+  if (supabaseClient) return supabaseClient;
+
+  const { url, key } = getSupabaseConfig();
+  if (!url || !key || url.includes('your-project-ref') || key.includes('your-service-role-key')) {
+    throw new Error(
+      'Missing or placeholder Supabase credentials. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in your .env file.'
+    );
+  }
+
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY && !process.env.SUPABASE_SECRET_KEY) {
+    console.warn(
+      '[AMS] WARNING: SUPABASE_SERVICE_ROLE_KEY is not set; falling back to SUPABASE_KEY/ANON_KEY. ' +
+      'If Row Level Security (RLS) is enabled in Supabase, server queries may be blocked.'
+    );
+  }
+
+  supabaseClient = createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+
+  return supabaseClient;
+};
+
+/**
+ * Initialise the Supabase database: verify connectivity, confirm schema exists,
+ * and seed initial users/sample employers if empty.
  */
 const initDb = async () => {
-  // Verify connectivity
-  await pool.query('SELECT 1');
-  console.log('[AMS] Connected to PostgreSQL successfully.');
-
-  // Run the idempotent migration
+  const supabase = getSupabase();
   const { migrate } = require('./migrate');
-  await migrate(pool);
+  await migrate(supabase);
+  console.log('[AMS] Connected to Supabase successfully.');
 };
 
-module.exports = { pool, getIsPg, executeQuery, get, all, run, initDb, hashPassword };
+module.exports = { getSupabase, initDb, hashPassword };
