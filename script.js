@@ -1740,6 +1740,14 @@ const navigateToView = (viewName) => {
   document.querySelector('.ao-views').classList.toggle('is-active', !isDashboard && !isEmployerForm);
   mainNav.dataset.activeView = viewName;
 
+  if (isDashboard) {
+    const officerView = getCurrentOfficerCode();
+    if (officerView) {
+      if (typeof initializeAoPersonalCharts === 'function') initializeAoPersonalCharts(officerView);
+      if (typeof populateAoActionItems === 'function') populateAoActionItems(officerView);
+    }
+  }
+
   if (['AO1', 'AO2', 'AO3', 'MasterFile'].includes(viewName)) {
     filterAoTable(viewName);
   }
@@ -1864,6 +1872,11 @@ const refreshMainDashboard = () => {
   }
 
   refreshCharts();
+  const officerView = getCurrentOfficerCode();
+  if (officerView) {
+    if (typeof initializeAoPersonalCharts === 'function') initializeAoPersonalCharts(officerView);
+    if (typeof populateAoActionItems === 'function') populateAoActionItems(officerView);
+  }
   updateSoaReminders();
 };
 
@@ -3876,7 +3889,7 @@ const initializeAoPersonalCharts = (aoViewName) => {
         ...chartDefaults,
         indexAxis: 'y',
         scales: {
-          x: { beginAtZero: true, ticks: { font: { size: 9 } } },
+          x: { beginAtZero: true, ticks: { precision: 0, font: { size: 9 } } },
           y: { ticks: { font: { size: 10 } } },
         },
       },
@@ -3925,7 +3938,7 @@ const initializeAoPersonalCharts = (aoViewName) => {
       options: {
         ...chartDefaults,
         scales: {
-          y: { beginAtZero: true, ticks: { font: { size: 9 } } },
+          y: { beginAtZero: true, ticks: { precision: 0, font: { size: 9 } } },
           x: { ticks: { font: { size: 8 }, maxRotation: 45 } },
         },
       },
