@@ -4,7 +4,7 @@
   "private": true,
   "description": "AMS SSS monthly operations dashboard",
   "scripts": {
-    "build": "echo \"No build needed\"",
+    "build": "node scripts/build-public.js",
     "start": "node api/server.js",
     "dev": "node --watch api/server.js",
     "migrate": "node api/migrate.js",

@@ -9,4 +9,5 @@ Thumbs.db
 sqlite3-prebuilt/
 sqlite3-prebuilt.tar.gz
 logs/
+public/
 
