@@ -4028,6 +4028,60 @@ body {
   border: 1px solid #fde68a;
 }
 
+.payer-badge-nr {
+  background: #f5f3ff;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+}
+
+.payer-badge-react {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+/* "With Installment Plan" tag in the Actions column */
+.row-installment-wrap {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.row-installment-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border: 1px dashed #94a3b8;
+  border-radius: 999px;
+  background: #fff;
+  color: #64748b;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.row-installment-btn:not(.is-tagged)::before {
+  content: attr(data-label);
+}
+
+.row-installment-btn:not(.is-tagged):hover {
+  border-color: #0f766e;
+  color: #0f766e;
+  background: #f0fdfa;
+}
+
+.row-installment-btn.is-tagged {
+  border: 1px solid #5eead4;
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.row-installment-btn.is-tagged:hover {
+  background: #99f6e4;
+}
+
 .payer-type-field select {
   font-weight: 600;
   border-color: #3b82f6;

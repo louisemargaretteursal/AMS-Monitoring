@@ -634,6 +634,8 @@
               <th>RP</th>
               <th>IP</th>
               <th>NP</th>
+              <th>NR</th>
+              <th>Reactivated</th>
               <th>Total Records</th>
               <th>Settled</th>
               <th>Unsettled</th>
@@ -649,6 +651,8 @@
               <td data-branch-metric="rp">0</td>
               <td data-branch-metric="ip">0</td>
               <td data-branch-metric="sp">0</td>
+              <td data-branch-metric="nr">0</td>
+              <td data-branch-metric="react">0</td>
               <td data-branch-metric="total">0</td>
               <td data-branch-metric="settled">0</td>
               <td data-branch-metric="unsettled">0</td>
@@ -662,6 +666,8 @@
               <td data-branch-metric="rp">0</td>
               <td data-branch-metric="ip">0</td>
               <td data-branch-metric="sp">0</td>
+              <td data-branch-metric="nr">0</td>
+              <td data-branch-metric="react">0</td>
               <td data-branch-metric="total">0</td>
               <td data-branch-metric="settled">0</td>
               <td data-branch-metric="unsettled">0</td>
@@ -675,6 +681,8 @@
               <td data-branch-metric="rp">0</td>
               <td data-branch-metric="ip">0</td>
               <td data-branch-metric="sp">0</td>
+              <td data-branch-metric="nr">0</td>
+              <td data-branch-metric="react">0</td>
               <td data-branch-metric="total">0</td>
               <td data-branch-metric="settled">0</td>
               <td data-branch-metric="unsettled">0</td>
@@ -688,6 +696,8 @@
               <td data-branch-total="rp">0</td>
               <td data-branch-total="ip">0</td>
               <td data-branch-total="sp">0</td>
+              <td data-branch-total="nr">0</td>
+              <td data-branch-total="react">0</td>
               <td data-branch-total="total">0</td>
               <td data-branch-total="settled">0</td>
               <td data-branch-total="unsettled">0</td>
@@ -860,6 +870,8 @@
           <button class="ao-sheet-tab" type="button" data-sheet="RP">RP - Regularly Paying <span class="sheet-count" data-sheet-count="RP">0</span></button>
           <button class="ao-sheet-tab" type="button" data-sheet="IP">IP - Intermittently Paying <span class="sheet-count" data-sheet-count="IP">0</span></button>
           <button class="ao-sheet-tab" type="button" data-sheet="NP">NP - Non-Paying <span class="sheet-count" data-sheet-count="NP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="NR">NR - New Registrant <span class="sheet-count" data-sheet-count="NR">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="REACT">Reactivated by Maintenance <span class="sheet-count" data-sheet-count="REACT">0</span></button>
         </div>
         <div class="ao-table-filters" aria-label="AO1 table filters">
           <label class="ao-table-search">
@@ -890,6 +902,7 @@
               <option value="3rd SOA Served">3rd SOA Served</option>
               <option value="due date">Due for Next Action (15-Day Lapsed)</option>
               <option value="Referred to Legal">Referred to Legal</option>
+              <option value="with installment plan">With Installment Plan</option>
             </select>
           </label>
         </div>
@@ -932,7 +945,7 @@
               <col class="col-date" style="width: 120px;">
               <col class="col-status" style="width: 400px;">
               <col class="col-person" style="width: 200px;">
-              <col class="col-actions" style="width: 120px;">
+              <col class="col-actions" style="width: 190px;">
             </colgroup>
             <thead>
               <tr>
@@ -965,6 +978,8 @@
           <button class="ao-sheet-tab" type="button" data-sheet="RP">RP - Regularly Paying <span class="sheet-count" data-sheet-count="RP">0</span></button>
           <button class="ao-sheet-tab" type="button" data-sheet="IP">IP - Intermittently Paying <span class="sheet-count" data-sheet-count="IP">0</span></button>
           <button class="ao-sheet-tab" type="button" data-sheet="NP">NP - Non-Paying <span class="sheet-count" data-sheet-count="NP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="NR">NR - New Registrant <span class="sheet-count" data-sheet-count="NR">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="REACT">Reactivated by Maintenance <span class="sheet-count" data-sheet-count="REACT">0</span></button>
         </div>
         <div class="ao-table-filters" aria-label="AO2 table filters">
           <label class="ao-table-search">
@@ -995,6 +1010,7 @@
               <option value="3rd SOA Served">3rd SOA Served</option>
               <option value="due date">Due for Next Action (15-Day Lapsed)</option>
               <option value="Referred to Legal">Referred to Legal</option>
+              <option value="with installment plan">With Installment Plan</option>
             </select>
           </label>
         </div>
@@ -1037,7 +1053,7 @@
               <col class="col-date" style="width: 120px;">
               <col class="col-status" style="width: 400px;">
               <col class="col-person" style="width: 200px;">
-              <col class="col-actions" style="width: 120px;">
+              <col class="col-actions" style="width: 190px;">
             </colgroup>
             <thead>
               <tr>
@@ -1070,6 +1086,8 @@
           <button class="ao-sheet-tab" type="button" data-sheet="RP">RP - Regularly Paying <span class="sheet-count" data-sheet-count="RP">0</span></button>
           <button class="ao-sheet-tab" type="button" data-sheet="IP">IP - Intermittently Paying <span class="sheet-count" data-sheet-count="IP">0</span></button>
           <button class="ao-sheet-tab" type="button" data-sheet="NP">NP - Non-Paying <span class="sheet-count" data-sheet-count="NP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="NR">NR - New Registrant <span class="sheet-count" data-sheet-count="NR">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="REACT">Reactivated by Maintenance <span class="sheet-count" data-sheet-count="REACT">0</span></button>
         </div>
         <div class="ao-table-filters" aria-label="AO3 table filters">
           <label class="ao-table-search">
@@ -1100,6 +1118,7 @@
               <option value="3rd SOA Served">3rd SOA Served</option>
               <option value="due date">Due for Next Action (15-Day Lapsed)</option>
               <option value="Referred to Legal">Referred to Legal</option>
+              <option value="with installment plan">With Installment Plan</option>
             </select>
           </label>
         </div>
@@ -1142,7 +1161,7 @@
               <col class="col-date" style="width: 120px;">
               <col class="col-status" style="width: 400px;">
               <col class="col-person" style="width: 200px;">
-              <col class="col-actions" style="width: 120px;">
+              <col class="col-actions" style="width: 190px;">
             </colgroup>
             <thead>
               <tr>
@@ -1175,6 +1194,8 @@
           <button class="ao-sheet-tab" type="button" data-sheet="RP">RP - Regularly Paying <span class="sheet-count" data-sheet-count="RP">0</span></button>
           <button class="ao-sheet-tab" type="button" data-sheet="IP">IP - Intermittently Paying <span class="sheet-count" data-sheet-count="IP">0</span></button>
           <button class="ao-sheet-tab" type="button" data-sheet="NP">NP - Non-Paying <span class="sheet-count" data-sheet-count="NP">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="NR">NR - New Registrant <span class="sheet-count" data-sheet-count="NR">0</span></button>
+          <button class="ao-sheet-tab" type="button" data-sheet="REACT">Reactivated by Maintenance <span class="sheet-count" data-sheet-count="REACT">0</span></button>
         </div>
         <div class="ao-table-filters masterfile-table-filters" aria-label="MasterFile table filters">
           <label class="ao-table-search">
@@ -1214,6 +1235,7 @@
               <option value="3rd SOA Served">3rd SOA Served</option>
               <option value="due date">Due for Next Action (15-Day Lapsed)</option>
               <option value="Referred to Legal">Referred to Legal</option>
+              <option value="with installment plan">With Installment Plan</option>
             </select>
           </label>
         </div>
@@ -1256,7 +1278,7 @@
               <col class="col-date" style="width: 120px;">
               <col class="col-status" style="width: 400px;">
               <col class="col-person" style="width: 200px;">
-              <col class="col-actions" style="width: 120px;">
+              <col class="col-actions" style="width: 190px;">
             </colgroup>
             <thead>
               <tr>

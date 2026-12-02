@@ -99,8 +99,28 @@ const getPayerTypeDisplayName = (internalPayerType) => {
     'Special Payer': 'Non-Paying',
     'NP': 'Non-Paying',
     'SP': 'Non-Paying',
+    'NR': 'New Registrant',
+    'REACTIVATED BY MAINTENANCE': 'Reactivated by Maintenance',
   };
   return displayMap[internalPayerType] || internalPayerType;
+};
+
+// Normalise any stored payer_type value into one of: RP, IP, NP, NR, REACT
+const getPayerCode = (payerType) => {
+  const value = String(payerType || '').trim().toLowerCase();
+  if (value === 'regular payer' || value === 'rp') return 'RP';
+  if (['non-paying', 'non paying', 'np', 'special payer', 'sp'].includes(value)) return 'NP';
+  if (value === 'nr' || value === 'new registrant') return 'NR';
+  if (value.startsWith('reactivated')) return 'REACT';
+  return 'IP';
+};
+
+const PAYER_BADGE_CLASS = {
+  RP: 'payer-badge-rp',
+  IP: 'payer-badge-ip',
+  NP: 'payer-badge-np',
+  NR: 'payer-badge-nr',
+  REACT: 'payer-badge-react',
 };
 
 const showAuthForm = (formName) => {
@@ -1223,6 +1243,46 @@ const markEmployerAsForwarded = async (employerId, activeStage) => {
   updateSoaReminders();
 };
 
+const toggleInstallmentPlan = async (employerId) => {
+  const matchingRow = document.querySelector(`tr[data-employer-id="${employerId}"]`);
+  let employer = {};
+  try {
+    employer = JSON.parse(matchingRow?.dataset.employer || '{}');
+  } catch {
+    employer = {};
+  }
+  if (!employer.id) return;
+
+  const tagging = !employer.with_installment_plan;
+  const name = employer.employer_name || 'this employer';
+  const message = tagging
+    ? `Tag "${name}" as With Installment Plan?`
+    : `Remove the "With Installment Plan" tag from "${name}"?`;
+  if (!window.confirm(message)) return;
+
+  const response = await fetch('/api/employers', {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${currentUser?.accessToken || ''}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ id: employerId, employer: { ...employer, with_installment_plan: tagging } }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    alert(error?.error || 'Unable to update the installment plan tag.');
+    return;
+  }
+
+  const saved = await response.json();
+  document.querySelectorAll(`tr[data-employer-id="${saved.id}"]`).forEach((row) => {
+    row.dataset.employer = JSON.stringify(saved);
+  });
+  addEmployerToTable(saved.assigned_view, employerToRow(saved), saved.id, saved.assigned_view, saved);
+  addEmployerToTable('MasterFile', employerToRow(saved), saved.id, saved.assigned_view, saved);
+};
+
 const isBillingDue = (billingDate, today = new Date()) => {
   if (!billingDate) return false;
   const dateOnly = String(billingDate || '').split('T')[0].trim();
@@ -1369,14 +1429,18 @@ const filterAoTable = (viewName) => {
   let rpCount = 0;
   let ipCount = 0;
   let npCount = 0;
+  let nrCount = 0;
+  let reactCount = 0;
   let dueCount = 0;
 
   rows.forEach((row) => {
     const employer = JSON.parse(row.dataset.employer || '{}');
     const payerType = row.dataset.payerType || employer.payer_type || 'Interim Payer';
-    const isNonPaying = payerType === 'Non-Paying' || payerType === 'Non Paying' || payerType === 'Special Payer' || payerType === 'NP' || payerType === 'SP';
-    if (payerType === 'Regular Payer' || payerType === 'RP') rpCount += 1;
-    else if (isNonPaying) npCount += 1;
+    const payerCode = getPayerCode(payerType);
+    if (payerCode === 'RP') rpCount += 1;
+    else if (payerCode === 'NP') npCount += 1;
+    else if (payerCode === 'NR') nrCount += 1;
+    else if (payerCode === 'REACT') reactCount += 1;
     else ipCount += 1;
 
     const soaInfo = getEmployerSoaInfo(employer);
@@ -1389,6 +1453,8 @@ const filterAoTable = (viewName) => {
     if (selectedStatus) {
       if (selectedStatus === 'due date' || selectedStatus === 'due for 2nd soa') {
         matchesStatus = soaInfo.isDue;
+      } else if (selectedStatus === 'with installment plan') {
+        matchesStatus = Boolean(employer.with_installment_plan);
       } else {
         matchesStatus = normalizeStatus(row.cells[29]?.textContent || employer.status || '') === selectedStatus
           || normalizeStatus(soaInfo.stage).includes(selectedStatus);
@@ -1402,9 +1468,8 @@ const filterAoTable = (viewName) => {
     const matchesView = !selectedView || rowAssignedView === selectedView;
 
     let matchesSheet = true;
-    if (activeSheet === 'RP') matchesSheet = payerType === 'Regular Payer' || payerType === 'RP';
-    else if (activeSheet === 'IP') matchesSheet = payerType === 'Interim Payer' || payerType === 'IP';
-    else if (activeSheet === 'NP' || activeSheet === 'SP') matchesSheet = isNonPaying;
+    if (['RP', 'IP', 'NR', 'REACT'].includes(activeSheet)) matchesSheet = payerCode === activeSheet;
+    else if (activeSheet === 'NP' || activeSheet === 'SP') matchesSheet = payerCode === 'NP';
     else if (activeSheet === 'DUE') matchesSheet = soaInfo.isDue;
 
     const isVisible = matchesQuery && matchesDate && matchesStatus && matchesAddress && matchesView && matchesSheet;
@@ -1422,6 +1487,10 @@ const filterAoTable = (viewName) => {
   if (countIP) countIP.textContent = ipCount;
   if (countSP) countSP.textContent = npCount;
   if (countNP) countNP.textContent = npCount;
+  const countNR = view.querySelector('[data-sheet-count="NR"]');
+  const countREACT = view.querySelector('[data-sheet-count="REACT"]');
+  if (countNR) countNR.textContent = nrCount;
+  if (countREACT) countREACT.textContent = reactCount;
   if (countDUE) countDUE.textContent = dueCount;
 
   // Urgent Action Notification Banner in this AO view
@@ -1500,13 +1569,12 @@ const getDashboardMetrics = (employersOrRows, customTarget = null) => {
   });
   const duplicateCount = duplicatesSet.size;
 
-  const rp = employers.filter((e) => (e.payer_type || '').toLowerCase().includes('regular') || (e.payer_type || '').includes('RP')).length;
-  const sp = employers.filter((e) => {
-    const pt = (e.payer_type || '').toLowerCase();
-    return pt.includes('non') || pt.includes('special') || (e.payer_type || '').includes('NP') || (e.payer_type || '').includes('SP');
-  }).length;
-  const ip = total - rp - sp;
-  const ipSp = ip + sp;
+  const rp = employers.filter((e) => getPayerCode(e.payer_type) === 'RP').length;
+  const ip = employers.filter((e) => getPayerCode(e.payer_type) === 'IP').length;
+  const sp = employers.filter((e) => getPayerCode(e.payer_type) === 'NP').length;
+  const nr = employers.filter((e) => getPayerCode(e.payer_type) === 'NR').length;
+  const react = employers.filter((e) => getPayerCode(e.payer_type) === 'REACT').length;
+  const ipSp = ip + sp + nr + react;
 
   const billed = employers.reduce((sum, e) => sum + Number(e.soa3_total || e.soa2_total || e.total_amount || 0), 0);
   const paid = employers.reduce((sum, e) => sum + Number(e.payment_total || 0), 0);
@@ -1533,6 +1601,8 @@ const getDashboardMetrics = (employersOrRows, customTarget = null) => {
     rp,
     ip,
     sp,
+    nr,
+    react,
     ipSp,
     billedVal: billed,
     paidVal: paid,
@@ -1642,6 +1712,8 @@ const refreshMainDashboard = () => {
     row.querySelector('[data-branch-metric="rp"]').textContent = metrics.rp;
     row.querySelector('[data-branch-metric="ip"]').textContent = metrics.ip;
     const npCell = row.querySelector("[data-branch-metric=\"np\"], [data-branch-metric=\"sp\"]"); if (npCell) npCell.textContent = metrics.np ?? metrics.sp;
+    const nrCell = row.querySelector('[data-branch-metric="nr"]'); if (nrCell) nrCell.textContent = metrics.nr ?? 0;
+    const reactCell = row.querySelector('[data-branch-metric="react"]'); if (reactCell) reactCell.textContent = metrics.react ?? 0;
     row.querySelector('[data-branch-metric="total"]').textContent = metrics.total;
     row.querySelector('[data-branch-metric="settled"]').textContent = metrics.settled;
     row.querySelector('[data-branch-metric="unsettled"]').textContent = metrics.unsettled;
@@ -1652,7 +1724,7 @@ const refreshMainDashboard = () => {
     row.querySelector('[data-branch-metric="accomplishment"]').textContent = metrics.accomplishmentRate || '0.00%';
   });
 
-  const branchTotals = ['total', 'settled', 'unsettled', 'rp', 'ip', 'sp'].reduce((totals, name) => {
+  const branchTotals = ['total', 'settled', 'unsettled', 'rp', 'ip', 'sp', 'nr', 'react'].reduce((totals, name) => {
     totals[name] = branchMetrics.reduce((sum, branch) => sum + (branch.metrics[name] || 0), 0);
     return totals;
   }, {});
@@ -2385,9 +2457,8 @@ const addEmployerToTable = (viewName, rowValues, employerId, assignedView = view
   }
 
   const payerType = (employer?.payer_type || rowValues[2] || 'Interim Payer').trim();
-  const isNonPayingPayer = payerType === 'Non-Paying' || payerType === 'Non Paying' || payerType === 'Special Payer' || payerType === 'NP' || payerType === 'SP';
-  const badgeClass = (payerType === 'Regular Payer' || payerType === 'RP') ? 'payer-badge-rp' : isNonPayingPayer ? 'payer-badge-np' : 'payer-badge-ip';
-  const badgeCode = (payerType === 'Regular Payer' || payerType === 'RP') ? 'RP' : isNonPayingPayer ? 'NP' : 'IP';
+  const badgeCode = getPayerCode(payerType);
+  const badgeClass = PAYER_BADGE_CLASS[badgeCode] || 'payer-badge-ip';
 
   const empData = employer || {
     id: employerId,
@@ -2507,6 +2578,27 @@ const addEmployerToTable = (viewName, rowValues, employerId, assignedView = view
       });
     }
   }
+
+  // "With Installment Plan" tag in the Actions column (toggle)
+  const hasInstallmentPlan = Boolean(empData.with_installment_plan);
+  const installmentBtn = document.createElement('button');
+  installmentBtn.type = 'button';
+  installmentBtn.className = `row-installment-btn${hasInstallmentPlan ? ' is-tagged' : ''}`;
+  if (hasInstallmentPlan) {
+    installmentBtn.textContent = 'With Installment Plan';
+    installmentBtn.title = 'Tagged: With Installment Plan. Click to remove the tag.';
+  } else {
+    installmentBtn.dataset.label = '+ Installment Plan';
+    installmentBtn.title = 'Tag this employer as With Installment Plan';
+  }
+  installmentBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleInstallmentPlan(employerId);
+  });
+  const installmentWrap = document.createElement('div');
+  installmentWrap.className = 'row-installment-wrap';
+  installmentWrap.appendChild(installmentBtn);
+  actionCell.appendChild(installmentWrap);
 
   filterAoTable(viewName);
 
@@ -3635,7 +3727,7 @@ const initializeAoPersonalCharts = (aoViewName) => {
 
   // Collect stage and payer type data
   const stageCounts = { '1st SOA': 0, '2nd SOA': 0, '3rd SOA': 0, 'Legal': 0, 'Settled': 0 };
-  const payerCounts = { 'RP': 0, 'IP': 0, 'NP': 0 };
+  const payerCounts = { 'RP': 0, 'IP': 0, 'NP': 0, 'NR': 0, 'REACT': 0 };
   const encodingByMonth = {};
 
   aoEmployers.forEach((emp) => {
@@ -3648,11 +3740,7 @@ const initializeAoPersonalCharts = (aoViewName) => {
     else if (status === 'settled' || status.includes('settled') && !status.includes('unsettled')) stageCounts['Settled']++;
 
     // Count by payer type
-    const payerType = emp.payer_type || 'IP';
-    const isNonPayingType = payerType === 'Non-Paying' || payerType === 'Non Paying' || payerType === 'Special Payer' || payerType === 'NP' || payerType === 'SP';
-    if (payerType === 'Regular Payer' || payerType === 'RP') payerCounts['RP']++;
-    else if (payerType === 'Interim Payer' || payerType === 'IP') payerCounts['IP']++;
-    else if (isNonPayingType) payerCounts['NP']++;
+    payerCounts[getPayerCode(emp.payer_type || 'IP')]++;
 
     // Count by encoding month
     if (emp.created_at) {
@@ -3693,10 +3781,10 @@ const initializeAoPersonalCharts = (aoViewName) => {
     aoPayerChart = new Chart(document.getElementById('aoPayerChart'), {
       type: 'doughnut',
       data: {
-        labels: ['RP - Regularly Paying', 'IP - Intermittently Paying', 'NP - Non-Paying'],
+        labels: ['RP - Regularly Paying', 'IP - Intermittently Paying', 'NP - Non-Paying', 'NR - New Registrant', 'Reactivated by Maintenance'],
         datasets: [{
-          data: [payerCounts['RP'], payerCounts['IP'], payerCounts['NP']],
-          backgroundColor: ['#10b981', '#3b82f6', '#ef4444'],
+          data: [payerCounts['RP'], payerCounts['IP'], payerCounts['NP'], payerCounts['NR'], payerCounts['REACT']],
+          backgroundColor: ['#10b981', '#3b82f6', '#ef4444', '#8b5cf6', '#f59e0b'],
           borderColor: '#ffffff',
           borderWidth: 2,
         }],

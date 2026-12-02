@@ -72,8 +72,12 @@ CREATE TABLE IF NOT EXISTS public.employers (
   status                      TEXT          NOT NULL,
   forwarded_stage             TEXT,
   forwarded_date              DATE,
+  with_installment_plan       BOOLEAN       NOT NULL DEFAULT false,
   created_at                  TIMESTAMPTZ   NOT NULL DEFAULT now()
 );
+
+-- For projects that already created the table before the installment tag existed
+ALTER TABLE public.employers ADD COLUMN IF NOT EXISTS with_installment_plan BOOLEAN NOT NULL DEFAULT false;
 
 -- 3. Calendar Events table (Operations reminders & schedules)
 CREATE TABLE IF NOT EXISTS public.calendar_events (
@@ -99,4 +103,7 @@ CREATE INDEX IF NOT EXISTS idx_calendar_events_created_by ON public.calendar_eve
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.employers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.calendar_events ENABLE ROW LEVEL SECURITY;
+
+-- Refresh the Supabase API schema cache so the new tables are visible immediately.
+NOTIFY pgrst, 'reload schema';
 

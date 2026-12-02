@@ -7,7 +7,8 @@
     "build": "echo \"No build needed\"",
     "start": "node api/server.js",
     "dev": "node --watch api/server.js",
-    "migrate": "node api/migrate.js"
+    "migrate": "node api/migrate.js",
+    "seed:demo": "node api/seed-demo.js --yes"
   },
   "engines": {
     "node": ">=18.0.0"

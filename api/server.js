@@ -16,7 +16,7 @@ const EMPLOYER_UPDATABLE_FIELDS = [
   'payment_penalty', 'payment_total', 'soa2_date', 'soa2_person_received', 'soa2_principal', 'soa2_penalty', 'soa2_interest', 'soa2_total',
   'soa3_date', 'soa3_person_received', 'soa3_principal', 'soa3_penalty', 'soa3_interest', 'soa3_total', 'billing_person_received',
   'legal_referral_date', 'demand_letter_date', 'demand_letter_received_date', 'demand_person_received', 'person_received',
-  'handling_lawyer', 'docket_number', 'case_date', 'status', 'forwarded_stage', 'forwarded_date',
+  'handling_lawyer', 'docket_number', 'case_date', 'status', 'forwarded_stage', 'forwarded_date', 'with_installment_plan',
 ];
 
 const pickFields = (source, allowedFields) => {
@@ -497,7 +497,7 @@ app.get('/api/employer-summary', async (request, response) => {
   try {
     const { data, error } = await getSupabase()
       .from('employers')
-      .select('assigned_view, status, payer_type, total_amount, payment_total, soa_date, billing_date, soa2_date, soa3_date');
+      .select('assigned_view, status, payer_type, total_amount, payment_total, soa_date, billing_date, soa2_date, soa3_date, with_installment_plan');
 
     if (error) throw error;
     const scopedData = filterEmployersForUser(data || [], user);
@@ -522,13 +522,25 @@ app.get('/api/employer-summary', async (request, response) => {
       const legal = employers.filter((e) => String(e.status || '').toLowerCase().includes('legal')).length;
       const dueCount = employers.filter(isDueRecord).length;
 
-      const rpCount = employers.filter((e) => (e.payer_type || '').toLowerCase().includes('regular')).length;
-      const ipCount = employers.filter((e) => (e.payer_type || '').toLowerCase().includes('interim')).length;
+      const rpCount = employers.filter((e) => {
+        const pt = (e.payer_type || '').toLowerCase();
+        return pt.includes('regular') || pt === 'rp';
+      }).length;
+      const ipCount = employers.filter((e) => {
+        const pt = (e.payer_type || '').toLowerCase();
+        return pt.includes('interim') || pt === 'ip';
+      }).length;
       const npCount = employers.filter((e) => {
         const pt = (e.payer_type || '').toLowerCase();
         return pt.includes('non') || pt.includes('special') || pt === 'np';
       }).length;
       const spCount = npCount;
+      const nrCount = employers.filter((e) => {
+        const pt = (e.payer_type || '').toLowerCase();
+        return pt === 'nr' || pt.includes('new registrant');
+      }).length;
+      const reactCount = employers.filter((e) => (e.payer_type || '').toLowerCase().startsWith('reactivated')).length;
+      const installmentCount = employers.filter((e) => Boolean(e.with_installment_plan)).length;
 
       const billed = employers.reduce((total, e) => total + Number(e.total_amount || 0), 0);
       const collected = employers.reduce((total, e) => total + Number(e.payment_total || 0), 0);
@@ -546,6 +558,9 @@ app.get('/api/employer-summary', async (request, response) => {
         ipCount,
         npCount,
         spCount,
+        nrCount,
+        reactCount,
+        installmentCount,
         billed: billed.toFixed(2),
         collected: collected.toFixed(2),
         balance: balance.toFixed(2),
