@@ -4,6 +4,7 @@ const isNp = (p) => {
 };
 
 let pendingDelete = null;
+let pendingInstallmentTag = null;
 let pieChart;
 let barChart;
 let groupedBarChart;
@@ -27,6 +28,14 @@ const logoutConfirmModal = document.getElementById('logoutConfirmModal');
 const logoutConfirmApprove = document.getElementById('logoutConfirmApprove');
 const logoutConfirmCancel = document.getElementById('logoutConfirmCancel');
 const logoutConfirmClose = document.getElementById('logoutConfirmClose');
+const installmentConfirmModal = document.getElementById('installmentConfirmModal');
+const installmentConfirmTitle = document.getElementById('installmentConfirmTitle');
+const installmentConfirmMessage = document.getElementById('installmentConfirmMessage');
+const installmentConfirmEmployer = document.getElementById('installmentConfirmEmployer');
+const installmentConfirmError = document.getElementById('installmentConfirmError');
+const installmentConfirmClose = document.getElementById('installmentConfirmClose');
+const installmentConfirmCancel = document.getElementById('installmentConfirmCancel');
+const installmentConfirmApprove = document.getElementById('installmentConfirmApprove');
 const pageWrapper = document.getElementById('dashboardShell');
 let currentUser = null;
 const AUTH_TRANSITION_MS = 1000;
@@ -1243,7 +1252,23 @@ const markEmployerAsForwarded = async (employerId, activeStage) => {
   updateSoaReminders();
 };
 
-const toggleInstallmentPlan = async (employerId) => {
+const closeInstallmentConfirmModal = () => {
+  pendingInstallmentTag = null;
+  if (!installmentConfirmModal) return;
+  installmentConfirmModal.hidden = true;
+  installmentConfirmModal.classList.remove('is-remove');
+  if (installmentConfirmError) {
+    installmentConfirmError.hidden = true;
+    installmentConfirmError.textContent = '';
+  }
+  if (installmentConfirmApprove) {
+    installmentConfirmApprove.disabled = false;
+    installmentConfirmApprove.textContent = 'Yes, Tag Plan';
+  }
+  if (installmentConfirmCancel) installmentConfirmCancel.disabled = false;
+};
+
+const openInstallmentConfirmModal = (employerId) => {
   const matchingRow = document.querySelector(`tr[data-employer-id="${employerId}"]`);
   let employer = {};
   try {
@@ -1251,37 +1276,110 @@ const toggleInstallmentPlan = async (employerId) => {
   } catch {
     employer = {};
   }
-  if (!employer.id) return;
+  if (!employer.id || !installmentConfirmModal) return;
 
   const tagging = !employer.with_installment_plan;
-  const name = employer.employer_name || 'this employer';
-  const message = tagging
-    ? `Tag "${name}" as With Installment Plan?`
-    : `Remove the "With Installment Plan" tag from "${name}"?`;
-  if (!window.confirm(message)) return;
+  pendingInstallmentTag = { employerId, employer, tagging };
 
-  const response = await fetch('/api/employers', {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${currentUser?.accessToken || ''}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ id: employerId, employer: { ...employer, with_installment_plan: tagging } }),
-  });
+  installmentConfirmModal.classList.toggle('is-remove', !tagging);
+  if (installmentConfirmTitle) {
+    installmentConfirmTitle.textContent = tagging
+      ? 'Tag With Installment Plan?'
+      : 'Remove Installment Plan Tag?';
+  }
+  if (installmentConfirmMessage) {
+    installmentConfirmMessage.textContent = tagging
+      ? 'Mark this employer account as currently under an installment payment plan?'
+      : 'Remove the "With Installment Plan" tag from this employer account?';
+  }
+  if (installmentConfirmEmployer) {
+    const nameEl = document.createElement('div');
+    nameEl.className = 'installment-confirm-employer-name';
+    nameEl.textContent = employer.employer_name || 'Selected Employer';
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-    alert(error?.error || 'Unable to update the installment plan tag.');
-    return;
+    const nodes = [nameEl];
+    const formattedNumber = formatSssEmployerNumber(employer.employer_number);
+    if (formattedNumber) {
+      const numEl = document.createElement('div');
+      numEl.className = 'installment-confirm-employer-num';
+      numEl.textContent = formattedNumber;
+      nodes.push(numEl);
+    }
+    installmentConfirmEmployer.replaceChildren(...nodes);
+    installmentConfirmEmployer.hidden = false;
+  }
+  if (installmentConfirmError) {
+    installmentConfirmError.hidden = true;
+    installmentConfirmError.textContent = '';
+  }
+  if (installmentConfirmCancel) installmentConfirmCancel.disabled = false;
+  if (installmentConfirmApprove) {
+    installmentConfirmApprove.disabled = false;
+    installmentConfirmApprove.textContent = tagging ? 'Yes, Tag Plan' : 'Yes, Remove Tag';
   }
 
-  const saved = await response.json();
-  document.querySelectorAll(`tr[data-employer-id="${saved.id}"]`).forEach((row) => {
-    row.dataset.employer = JSON.stringify(saved);
-  });
-  addEmployerToTable(saved.assigned_view, employerToRow(saved), saved.id, saved.assigned_view, saved);
-  addEmployerToTable('MasterFile', employerToRow(saved), saved.id, saved.assigned_view, saved);
+  installmentConfirmModal.hidden = false;
+  installmentConfirmApprove?.focus();
 };
+
+const confirmInstallmentTagChange = async () => {
+  if (!pendingInstallmentTag) return;
+
+  const { employerId, employer, tagging } = pendingInstallmentTag;
+  if (installmentConfirmApprove) {
+    installmentConfirmApprove.disabled = true;
+    installmentConfirmApprove.textContent = tagging ? 'Tagging...' : 'Removing...';
+  }
+  if (installmentConfirmCancel) installmentConfirmCancel.disabled = true;
+  if (installmentConfirmError) {
+    installmentConfirmError.hidden = true;
+    installmentConfirmError.textContent = '';
+  }
+
+  try {
+    const response = await fetch('/api/employers', {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${currentUser?.accessToken || ''}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ id: employerId, employer: { ...employer, with_installment_plan: tagging } }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      if (installmentConfirmError) {
+        installmentConfirmError.textContent = error?.error || `Unable to update the installment plan tag (HTTP ${response.status}).`;
+        installmentConfirmError.hidden = false;
+      }
+      return;
+    }
+
+    const saved = await response.json();
+    document.querySelectorAll(`tr[data-employer-id="${saved.id}"]`).forEach((row) => {
+      row.dataset.employer = JSON.stringify(saved);
+    });
+    addEmployerToTable(saved.assigned_view, employerToRow(saved), saved.id, saved.assigned_view, saved);
+    addEmployerToTable('MasterFile', employerToRow(saved), saved.id, saved.assigned_view, saved);
+    closeInstallmentConfirmModal();
+  } catch (error) {
+    console.error('Installment tag update failed:', error);
+    if (installmentConfirmError) {
+      installmentConfirmError.textContent = error?.message || 'Network error: Unable to update the installment plan tag.';
+      installmentConfirmError.hidden = false;
+    }
+  } finally {
+    if (installmentConfirmModal && !installmentConfirmModal.hidden) {
+      if (installmentConfirmApprove) {
+        installmentConfirmApprove.disabled = false;
+        installmentConfirmApprove.textContent = tagging ? 'Yes, Tag Plan' : 'Yes, Remove Tag';
+      }
+      if (installmentConfirmCancel) installmentConfirmCancel.disabled = false;
+    }
+  }
+};
+
+const toggleInstallmentPlan = (employerId) => openInstallmentConfirmModal(employerId);
 
 const isBillingDue = (billingDate, today = new Date()) => {
   if (!billingDate) return false;
@@ -2437,10 +2535,20 @@ tableDashboardModal.addEventListener('click', (event) => {
   if (event.target === tableDashboardModal) closeTableDashboard();
 });
 
+if (installmentConfirmClose) installmentConfirmClose.addEventListener('click', closeInstallmentConfirmModal);
+if (installmentConfirmCancel) installmentConfirmCancel.addEventListener('click', closeInstallmentConfirmModal);
+if (installmentConfirmApprove) installmentConfirmApprove.addEventListener('click', confirmInstallmentTagChange);
+if (installmentConfirmModal) {
+  installmentConfirmModal.addEventListener('click', (event) => {
+    if (event.target === installmentConfirmModal) closeInstallmentConfirmModal();
+  });
+}
+
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !employerFormView.hidden) closeEmployerModal();
   if (event.key === 'Escape' && !tableDashboardModal.hidden) closeTableDashboard();
   if (event.key === 'Escape' && !deleteConfirmModal.hidden) closeDeleteConfirmation();
+  if (event.key === 'Escape' && installmentConfirmModal && !installmentConfirmModal.hidden) closeInstallmentConfirmModal();
   if (event.key === 'Escape' && !logoutConfirmModal.hidden) closeLogoutConfirmation();
   if (event.key === 'Escape' && !calendarNotificationModal.hidden) closeCalendarNotification();
   if (event.key === 'Escape' && !employerSuccessModal.hidden) closeEmployerSuccessModal();

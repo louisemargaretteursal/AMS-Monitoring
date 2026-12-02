@@ -1424,6 +1424,29 @@
       </section>
     </div>
 
+    <div class="modal-backdrop installment-confirm-backdrop" id="installmentConfirmModal" hidden>
+      <section class="installment-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="installmentConfirmTitle">
+        <button class="installment-confirm-close" id="installmentConfirmClose" type="button" aria-label="Close installment confirmation">&times;</button>
+        <div class="installment-confirm-icon" id="installmentConfirmIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 16l2 2 4-4"></path>
+          </svg>
+        </div>
+        <h2 id="installmentConfirmTitle">Tag With Installment Plan?</h2>
+        <p id="installmentConfirmMessage">Confirm installment plan tag update.</p>
+        <div class="installment-confirm-employer" id="installmentConfirmEmployer" hidden></div>
+        <p class="installment-confirm-error" id="installmentConfirmError" role="alert" hidden></p>
+        <div class="installment-confirm-actions">
+          <button class="installment-cancel-btn" id="installmentConfirmCancel" type="button">Cancel</button>
+          <button class="installment-approve-btn" id="installmentConfirmApprove" type="button">Yes, Tag Plan</button>
+        </div>
+      </section>
+    </div>
+
     <div class="modal-backdrop logout-confirm-backdrop" id="logoutConfirmModal" hidden>
       <section class="logout-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle">
         <button class="logout-confirm-close" id="logoutConfirmClose" type="button" aria-label="Close logout confirmation">&times;</button>
